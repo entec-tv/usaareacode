@@ -1,6 +1,7 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "./firebase";
 import { ORIGINAL_1947_NPAS } from "./geo-seo";
+import { buildNpaHistoryParagraph } from "./npa-history";
 import type { AreaCodeNarrative } from "../types/narrative";
 
 /**
@@ -255,7 +256,10 @@ export function synthesizeAuthoritativeNarrative(ctx: {
 
   const summary = `Area Code ${ctx.code} covers ${cityList.join(", ")} in ${ctx.state}${coordsLabel ? ` (anchored near ${coordsLabel})` : ""}, routed via ${ctx.carrier || "major NANP carriers"} under ${ctx.timezone}.${overlayList.length > 0 ? ` It shares service territory with ${overlayList.length} overlay code${overlayList.length > 1 ? "s" : ""} (${overlayList.join(", ")}).` : ""}${riskClause}`;
 
-  const history = isOriginal1947
+  const nanpaHistory = buildNpaHistoryParagraph(ctx.code, ctx.state, "en");
+  const history = nanpaHistory
+    ? nanpaHistory
+    : isOriginal1947
     ? `Area Code ${ctx.code} was among the foundational 86 original numbering plan areas (NPAs) assigned by AT&T and the Bell System in October 1947 for ${ctx.city} (${ctx.state}). Under rotary-dial pulse rules, ${ctx.code} required ${rotaryClicks} dial pulls, prioritizing rapid switching for dense ${ctx.state} commercial traffic.`
     : overlayList.length > 0
       ? `Area Code ${ctx.code} serves as a dedicated relief NPA in ${ctx.state}, operating alongside ${overlayList.join(", ")} to preserve number inventory across ${cityList.join(", ")} without splitting existing telephone numbers.`

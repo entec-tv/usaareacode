@@ -31,6 +31,9 @@ import {
   carrierFor,
   type AreaCode,
 } from "@/data/areaCodes";
+import { NpaHistoryFacts } from "@/components/site/NpaHistoryFacts";
+import { NPA_FACTS } from "@/data/npaFacts";
+import { buildIntroducedFaq, buildNpaHistoryParagraph, inServiceYear } from "@/lib/npa-history";
 import { getAreaCodeCoordinates } from "@/data/geoCoordinates";
 import { localTime, callingWindow, lookup } from "@/lib/nanp";
 import {
@@ -90,12 +93,13 @@ export const Route = createFileRoute("/$npa")({
     }
 
     const primaryCity = item.cities[0] || item.regionName;
+    const since = inServiceYear(NPA_FACTS[npa]);
     const title = isAr
       ? `كود المنطقة ${npa}: ${primaryCity}، ${item.region} – الموقع والتوقيت | ${COMPANY.name}`
       : `${npa} Area Code: ${primaryCity}, ${item.region} – Location & Time Zone | ${COMPANY.name}`;
     const description = isAr
-      ? `استعلام فوري عن مفتاح المنطقة ${npa} في ${item.cities.slice(0, 3).join("، ")} (${item.regionName}). التوقيت الحي ${item.tzLabel}، ساعات الاتصال المسموحة TCPA، والمشغلون الرئيسيون.`
-      : `Instant lookup for the ${npa} area code serving ${item.cities.slice(0, 3).join(", ")} in ${item.regionName}. Live ${item.tzLabel} clock, TCPA calling windows, overlays${item.overlays.length ? ` (${item.overlays.join(", ")})` : ""}, and carrier data.`;
+      ? `استعلام فوري عن مفتاح المنطقة ${npa} في ${item.cities.slice(0, 3).join("، ")} (${item.regionName})${since ? `، في الخدمة منذ ${since}` : ""}. التوقيت الحي ${item.tzLabel}، ساعات الاتصال المسموحة TCPA، والمشغلون الرئيسيون.`
+      : `Instant lookup for the ${npa} area code serving ${item.cities.slice(0, 3).join(", ")} in ${item.regionName}${since ? ` (in service since ${since})` : ""}. Live ${item.tzLabel} clock, TCPA calling windows, overlays${item.overlays.length ? ` (${item.overlays.join(", ")})` : ""}, and carrier data.`;
     const keywords = isAr
       ? `مفتاح ${npa}, كود ${npa}, فتح خط ${npa}, ${primaryCity}, ${item.regionName}, توقيت ${npa}`
       : `area code ${npa}, ${npa} area code, ${item.regionName} area code, ${primaryCity} phone code, ${npa} timezone, ${npa} calling window`;
@@ -451,6 +455,7 @@ function buildNpaFaqs(item: AreaCode) {
     ? " Note: This Caribbean NANP area code is flagged for potential Wangiri (one-ring) international toll fraud."
     : "";
   const rule = getStateDialingRule(item.region, item.country);
+  const introducedFaq = buildIntroducedFaq(item.code);
 
   return [
     {
@@ -469,6 +474,7 @@ function buildNpaFaqs(item: AreaCode) {
       question: `Does area code ${item.code} have overlays or require 10-digit dialing?`,
       answer: `${dialingAnswer}${riskNote}`,
     },
+    ...(introducedFaq ? [introducedFaq] : []),
   ];
 }
 
@@ -536,7 +542,7 @@ function NpaRouteComponent() {
           regionName: db.regionName || base.regionName,
           carrier: (db.carrier && db.carrier !== "Major NANP Carrier") ? db.carrier : base.carrier,
           cities: (db.cities && db.cities.length > 0 && db.cities[0] !== db.regionName) ? db.cities : base.cities,
-          overlays: (db.overlays && db.overlays.length > 0) ? db.overlays : base.overlays,
+          overlays: NPA_FACTS[base.code] ? base.overlays : (db.overlays && db.overlays.length > 0) ? db.overlays : base.overlays,
           timezone: db.timezone || base.timezone,
           tzLabel: db.tzLabel || base.tzLabel,
           country: db.country || base.country,
@@ -648,7 +654,13 @@ function NpaRouteComponent() {
     staleTime: 1000 * 60 * 60 * 24,
   });
 
-  const displayedNarrative = activeNarrative ?? fallbackNarrative;
+  // History always comes from NANPA records when available, never from generated text.
+  const displayedNarrative = useMemo(() => {
+    const n = activeNarrative ?? fallbackNarrative;
+    if (!n || !activeHeroMatch) return n;
+    const nanpaHistory = buildNpaHistoryParagraph(activeHeroMatch.code, activeHeroMatch.regionName, "en");
+    return nanpaHistory ? { ...n, history: nanpaHistory } : n;
+  }, [activeNarrative, fallbackNarrative, activeHeroMatch]);
 
   const npaFaqs = useMemo(
     () => (activeHeroMatch ? buildNpaFaqs(activeHeroMatch) : []),
@@ -934,6 +946,12 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                 </div>
               )}
             </section>
+
+            <NpaHistoryFacts
+              code={activeHeroMatch.code}
+              regionName={activeHeroMatch.regionName}
+              isAr={isAr}
+            />
 
             {/* Programmatic SEO FAQ matching FAQPage JSON-LD (collapsible to keep UI clean) */}
             <section className="rounded-2xl border border-border/80 bg-card/60 p-5 sm:p-6 space-y-3" aria-labelledby="npa-faq-heading">

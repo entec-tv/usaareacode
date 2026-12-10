@@ -1,3 +1,4 @@
+import { NPA_FACTS } from "@/data/npaFacts";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useRef, type ChangeEvent, lazy, Suspense } from "react";
 import {
@@ -586,7 +587,7 @@ function IndexPage() {
           regionName: db.regionName || base.regionName,
           carrier: (db.carrier && db.carrier !== "Major NANP Carrier") ? db.carrier : base.carrier,
           cities: (db.cities && db.cities.length > 0 && db.cities[0] !== db.regionName) ? db.cities : base.cities,
-          overlays: (db.overlays && db.overlays.length > 0) ? db.overlays : base.overlays,
+          overlays: NPA_FACTS[base.code] ? base.overlays : (db.overlays && db.overlays.length > 0) ? db.overlays : base.overlays,
           timezone: db.timezone || base.timezone,
           tzLabel: db.tzLabel || base.tzLabel,
           country: db.country || base.country,

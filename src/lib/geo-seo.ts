@@ -1,5 +1,6 @@
 import { AREA_CODES, REGIONS, type AreaCode, type Country } from "../data/areaCodes";
 import { getAreaCodeCoordinates } from "../data/geoCoordinates";
+import { NPA_FACTS } from "../data/npaFacts";
 
 export interface StateHubEntry {
   slug: string;
@@ -151,13 +152,9 @@ export function getStateDialingRule(region: string, country: Country): StateDial
   };
 }
 
-export const ORIGINAL_1947_NPAS = new Set([
-  "201", "202", "203", "205", "206", "207", "208", "212", "213", "214", "215", "216", "217", "218",
-  "301", "302", "303", "304", "305", "312", "313", "314", "315", "317", "319",
-  "401", "402", "404", "405", "412", "414", "415", "419",
-  "501", "502", "503", "504", "505", "512", "513", "515", "517", "518",
-  "601", "602", "603", "605", "612", "614", "616", "617", "618",
-  "701", "702", "703", "704", "712", "715", "716", "717",
-  "801", "802", "803", "804", "812", "814", "815", "816",
-  "901", "907", "913", "914", "915", "916", "919",
-]);
+/** The 86 original 1947 NPAs, per NANPA's in-service dates (src/data/npaFacts.ts). */
+export const ORIGINAL_1947_NPAS = new Set(
+  Object.entries(NPA_FACTS)
+    .filter(([, f]) => f.inService === "1947")
+    .map(([code]) => code),
+);

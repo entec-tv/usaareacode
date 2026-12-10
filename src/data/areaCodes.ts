@@ -4,6 +4,8 @@
  * Line format: REGION_ABBR | Region Name | COUNTRY | IANA timezone | code=City, City;code=...
  */
 
+import { NPA_FACTS } from "./npaFacts";
+
 export type Country = "US" | "CA" | "CARIB" | "TF";
 
 export interface AreaCode {
@@ -317,8 +319,20 @@ function expand(): AreaCode[] {
     }
   }
 
-  // Populate overlays: prioritize codes sharing the same rate centers / cities
+  const siteCodes = new Set(preliminary.map((p) => p.code));
+
+  // Populate overlays. Prefer NANPA's official overlay complex; fall back to the
+  // shared-city heuristic only for codes NANPA does not list as in service.
   return preliminary.map((item) => {
+    const fact = NPA_FACTS[item.code];
+    if (fact) {
+      const overlays = (fact.overlays ?? []).filter((c) => siteCodes.has(c));
+      return {
+        ...item,
+        overlays,
+        mandatory10Digit: fact.localDialing ? fact.localDialing !== "7D" : overlays.length > 0,
+      };
+    }
     const regionalCodes = preliminary.filter(
       (p) => p.region === item.region && p.code !== item.code
     );
