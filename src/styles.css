@@ -70,23 +70,23 @@
   --elevation-2: oklch(0.96 0.005 260);
 
   /* Apple Light Glass Ethereal Canvas - Refined Eye Comfort Palette */
-  --background: #ffffff;
+  --background: oklch(0.975 0.008 260);
   --foreground: oklch(0.15 0.015 260);
   --card: #ffffff;
   --card-foreground: oklch(0.15 0.015 260);
   --popover: #ffffff;
   --popover-foreground: oklch(0.15 0.015 260);
 
-  /* Premium Modern Blue */
-  --primary: oklch(0.55 0.14 260);
+  /* Premium Modern Blue (more saturated for light mode) */
+  --primary: oklch(0.55 0.2 262);
   --primary-foreground: #ffffff;
 
   /* Refined Slate Secondary */
-  --secondary: oklch(0.96 0.005 260);
+  --secondary: oklch(0.945 0.012 260);
   --secondary-foreground: oklch(0.20 0.015 260);
 
-  --muted: oklch(0.96 0.005 260);
-  --muted-foreground: oklch(0.45 0.01 260);
+  --muted: oklch(0.955 0.01 260);
+  --muted-foreground: oklch(0.42 0.02 260);
 
   --accent: oklch(0.94 0.008 260);
   --accent-foreground: oklch(0.15 0.015 260);
@@ -100,10 +100,10 @@
   --warning: oklch(0.75 0.16 75);
   --warning-foreground: #ffffff;
 
-  --border: oklch(0.92 0.005 260);
-  --border-subtle: oklch(0.95 0.005 260);
-  --input: oklch(0.92 0.005 260);
-  --ring: oklch(0.55 0.14 260);
+  --border: oklch(0.88 0.01 260);
+  --border-subtle: oklch(0.93 0.008 260);
+  --input: oklch(0.88 0.01 260);
+  --ring: oklch(0.55 0.2 262);
 
   --chart-1: #0071e3;
   --chart-2: oklch(0.6 0.18 274);
@@ -137,7 +137,7 @@
   --glass-bg: rgba(240, 247, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.75);
   --shadow-glow: 0 0 0 1px rgba(0, 113, 227, 0.18), 0 16px 36px -12px rgba(0, 113, 227, 0.2);
-  --shadow-panel: 0 8px 32px 0 rgba(15, 23, 42, 0.08), 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-panel: 0 10px 30px -8px rgba(30, 64, 175, 0.14), 0 1px 3px 0 rgba(15, 23, 42, 0.08);
 }
 
 .dark {

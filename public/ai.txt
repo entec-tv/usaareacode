@@ -1,0 +1,47 @@
+# ai.txt - AI Usage Policy for usaareacodea.com
+# Specification: https://site-policy.pages.dev/ai-txt
+# Last updated: 2026-11-29
+
+# =============================================================
+# GENERAL POLICY: AI Training is PROHIBITED
+# =============================================================
+# This website's content, structure, layout, design, and data
+# are protected under copyright and may NOT be used for:
+#   - Training AI models
+#   - Fine-tuning language models or image models
+#   - Building AI datasets
+#   - Scraping for AI purposes
+#   - Automated content extraction
+# =============================================================
+
+User-agent: *
+Training: prohibited
+Scraping: prohibited
+Indexing-for-ai: prohibited
+
+User-agent: GPTBot
+Training: prohibited
+Scraping: prohibited
+
+User-agent: CCBot
+Training: prohibited
+Scraping: prohibited
+
+User-agent: Google-Extended
+Training: prohibited
+Scraping: prohibited
+
+User-agent: ClaudeBot
+Training: prohibited
+Scraping: prohibited
+
+User-agent: anthropic-ai
+Training: prohibited
+Scraping: prohibited
+
+# Contact for licensing inquiries
+Contact: legal@usaareacodea.com
+
+# Copyright notice
+Copyright: © 2026 ENTEC. All rights reserved.
+License: All content is proprietary. No AI training use permitted.

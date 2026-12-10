@@ -71,6 +71,7 @@ export const GoogleAdBanner: React.FC<GoogleAdBannerProps> = ({
   return (
     <div
       className={`ad-space-container my-6 w-full flex flex-col items-center justify-center overflow-hidden text-center transition-opacity ${className}`}
+      style={!isDev ? { minHeight: minHeight + 24 } : undefined}
       aria-label="Sponsor Advertisement"
     >
       {!hideLabel && (

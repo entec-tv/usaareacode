@@ -1,12 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Database, FileCheck, Layers, Radio, ShieldCheck } from "lucide-react";
+import { Database, Layers, Radio, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { COMPANY } from "@/data/company";
 import { useI18n } from "@/lib/i18n";
+import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/methodology")({
   component: MethodologyPage,
+  head: (ctx) => {
+    const isAr = isArabicMatchContext(ctx);
+    return buildLocaleHeadMeta({
+      title: isAr ? `منهجية التحقق من البيانات | ${COMPANY.name}` : `Data Verification Methodology | ${COMPANY.name}`,
+      description: isAr
+        ? "كيف تجمع ENTEC وتدقق بيانات NANPA و CNA وساعات الاتصال القانونية وفق هيئة الاتصالات الفيدرالية FCC."
+        : "How ENTEC sources, validates, and updates North American Numbering Plan (NANPA), CNA, LERG, and FCC TCPA calling window records.",
+    });
+  },
 });
 
 function MethodologyPage() {
@@ -17,68 +27,72 @@ function MethodologyPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/25 selection:text-primary">
       <Header />
 
-      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-3">
-            <FileCheck className="size-3.5" />
-            <span>{isAr ? "منهجية البيانات والمصادر المعتمدة" : "Data Verification Methodology"}</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-gradient mb-3">
-            {isAr ? "كيف تجمع ENTEC بيانات الترقيم والاتصالات" : "How ENTEC Sources & Validates Telecom Intelligence"}
+      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 py-8 sm:py-12">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-gradient mb-2">
+            {isAr ? "منهجية التحقق من البيانات" : "Data Verification Methodology"}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {isAr
-              ? "معايير تدقيق صارمة تتوافق مع التحديثات الدورية لإدارة خطة الترقيم في أمريكا الشمالية (NANPA) وهيئة الاتصالات الفيدرالية (FCC)."
-              : "Rigorous sourcing and algorithmic validation pipelines aligned directly with NANPA monthly releases and FCC Wireline Competition Bureau orders."}
+              ? "مصادر رسمية متزامنة مع سجلات NANPA و CNA وقواعد هيئة FCC."
+              : "Sourced directly from NANPA, CNA, and FCC regulatory records."}
           </p>
         </div>
 
-        <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="flex items-center gap-3 mb-3">
-              <Database className="size-5 text-primary" />
-              <h3 className="font-display text-lg font-bold text-foreground">
-                1. NANPA & CNA Direct Numbering Feeds
-              </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="glass-panel p-5 rounded-2xl border border-border/70">
+            <div className="flex items-center gap-2.5 mb-2">
+              <Database className="size-4 text-primary shrink-0" />
+              <h2 className="font-display text-base font-bold text-foreground">
+                {isAr ? "1. سجلات NANPA و CNA" : "1. NANPA & CNA Registries"}
+              </h2>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Every area code in the North American Numbering Plan is cataloged directly from monthly administrative bulletins published by NANPA (Somos, Inc.) and the Canadian Numbering Administrator (CNA). Exhaustion forecasts, geographic overlays, and boundary adjustments are ingested without manual intervention.
+              {isAr
+                ? "فهرسة الأكواد والانقسامات وتحديثات الـ Overlays مباشرة من النشرات الشهرية الرسمية في أمريكا وكندا."
+                : "Monthly ingestion of NPA boundaries, overlays, and exhaustion schedules from Somos/NANPA and CNA."}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="flex items-center gap-3 mb-3">
-              <ShieldCheck className="size-5 text-primary" />
-              <h3 className="font-display text-lg font-bold text-foreground">
-                2. TCPA Compliance & Legal Calling Windows
-              </h3>
+          <div className="glass-panel p-5 rounded-2xl border border-border/70">
+            <div className="flex items-center gap-2.5 mb-2">
+              <ShieldCheck className="size-4 text-primary shrink-0" />
+              <h2 className="font-display text-base font-bold text-foreground">
+                {isAr ? "2. قواعد TCPA للاتصال" : "2. TCPA Calling Windows"}
+              </h2>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Under 47 U.S.C. § 227 (Telephone Consumer Protection Act) and 47 CFR § 64.1200, telemarketing communications may only be placed between 8:00 AM and 9:00 PM in the recipient’s local timezone. ENTEC’s real-time engine maps every NPA to its exact IANA timezone representation and evaluates Daylight Saving Time (EDT/EST, CDT/CST, MDT/MST, PDT/PST) down to the millisecond.
+              {isAr
+                ? "حساب نافذة 8:00 ص – 9:00 م بالتوقيت المحلي (47 U.S.C. § 227) مع مراعاة التوقيت الصيفي (DST) تلقائياً."
+                : "Computes 8:00 AM – 9:00 PM local legality per 47 CFR § 64.1200 using exact IANA DST transitions."}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="flex items-center gap-3 mb-3">
-              <Radio className="size-5 text-primary" />
-              <h3 className="font-display text-lg font-bold text-foreground">
-                3. Caribbean Toll-Fraud & Wangiri Heuristics
-              </h3>
+          <div className="glass-panel p-5 rounded-2xl border border-border/70">
+            <div className="flex items-center gap-2.5 mb-2">
+              <Radio className="size-4 text-primary shrink-0" />
+              <h2 className="font-display text-base font-bold text-foreground">
+                {isAr ? "3. رصد احتيال وانجيري" : "3. Wangiri Fraud Detection"}
+              </h2>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Eighteen specific Caribbean island nations share the North American country code (+1) but operate outside US federal rate caps. Scammers intentionally disconnect incoming calls after a single ring, enticing US consumers to dial back premium-rate lines billed at upwards of $30 per minute. ENTEC actively flags these NPAs (such as 876, 473, 284, and 809) with prominent consumer advisories.
+              {isAr
+                ? "تمييز أكواد الكاريبي عالية التكلفة (مثل 876، 473، 284، 809) التي تشترك في الرمز +1 وتقع خارج سقف الأسعار."
+                : "Flags non-US +1 Caribbean NPAs (876, 473, 284, 809) billed at premium rates outside FCC rate caps."}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="flex items-center gap-3 mb-3">
-              <Layers className="size-5 text-primary" />
-              <h3 className="font-display text-lg font-bold text-foreground">
-                4. Operating Company Numbers (OCN) & Facility Carriers
-              </h3>
+          <div className="glass-panel p-5 rounded-2xl border border-border/70">
+            <div className="flex items-center gap-2.5 mb-2">
+              <Layers className="size-4 text-primary shrink-0" />
+              <h2 className="font-display text-base font-bold text-foreground">
+                {isAr ? "4. المشغلون الرئيسيون" : "4. Facility Carrier Attribution"}
+              </h2>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Carrier attribution reflects dominant facility-based wireline and wireless allocations registered with the FCC and local public utility commissions (e.g. AT&T Mobility, Verizon New England, T-Mobile USA, Comcast Phone LLC).
+              {isAr
+                ? "نسب الكود إلى شركات الاتصال ومشغلي الشبكات المسجلين لدى هيئة الاتصالات (مثل AT&T و Verizon و T-Mobile)."
+                : "Maps NPAs to dominant registered wireline and wireless OCN carriers across FCC/CRTC regions."}
             </p>
           </div>
         </div>

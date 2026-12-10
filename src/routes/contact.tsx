@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Mail, MapPin, MessageSquare, Phone, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Mail, MapPin, Send } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { COMPANY } from "@/data/company";
@@ -9,9 +9,19 @@ import { useI18n } from "@/lib/i18n";
 import { fetchSiteSettings, submitContactMessage } from "@/lib/collections";
 import { isFirebaseConfigured, trackAnalyticsEvent } from "@/lib/firebase";
 import { getClientGeoInfo } from "@/lib/geo";
+import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
+  head: (ctx) => {
+    const isAr = isArabicMatchContext(ctx);
+    return buildLocaleHeadMeta({
+      title: isAr ? `تواصل معنا | ${COMPANY.name}` : `Contact Us & Enterprise Inquiries | ${COMPANY.name}`,
+      description: isAr
+        ? "تواصل مع فريق ENTEC لاستفسارات قواعد بيانات الاتصالات، الدعم الفني، وتحديثات سجلات NANP."
+        : "Contact ENTEC Phone Intelligence for enterprise telecom data inquiries, API support, or NANP registry updates.",
+    });
+  },
 });
 
 function ContactPage() {
@@ -81,38 +91,34 @@ function ContactPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/25 selection:text-primary">
       <Header />
 
-      <main className="flex-1 mx-auto max-w-5xl w-full px-4 sm:px-6 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-3">
-            <MessageSquare className="size-3.5" />
-            <span>{isAr ? "تواصل مع فريق ENTEC" : "Contact ENTEC"}</span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-gradient mb-3">
-            {isAr ? "نحن هنا لمساعدتك في استفسارات الاتصالات" : "Get in Touch with our Telecom Team"}
+      <main className="flex-1 mx-auto max-w-5xl w-full px-4 sm:px-6 py-8 sm:py-12">
+        <div className="text-center max-w-xl mx-auto mb-8">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-gradient mb-2">
+            {isAr ? "تواصل معنا" : "Contact ENTEC"}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {isAr
-              ? "فريق الدعم الفني وخدمات الشركات متواجد للإجابة على استفسارات قواعد البيانات وخدمات الامتثال."
-              : "Our engineering and compliance operations team is available to assist with API integrations, data feeds, and corporate inquiries."}
+              ? "دعم البيانات، التحديثات، والاستفسارات المؤسسية."
+              : "Data feeds, compliance queries, and direct support."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
           {/* Contact Details Card */}
-          <div className="glass-panel p-8 rounded-3xl border border-border/80 flex flex-col justify-between">
+          <div className="glass-panel p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-border/80 flex flex-col justify-between">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground mb-6">
-                {isAr ? "قنوات التواصل الرسمية" : "Official Contact Channels"}
+              <h2 className="font-display text-lg font-bold text-foreground mb-5">
+                {isAr ? "قنوات التواصل" : "Contact Channels"}
               </h2>
 
-              <ul className="space-y-6 text-sm">
-                <li className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-xl bg-primary/15 text-primary grid place-items-center shrink-0">
-                    <Mail className="size-5" />
+              <ul className="space-y-4 text-sm">
+                <li className="flex items-start gap-3">
+                  <div className="size-9 rounded-xl bg-primary/15 text-primary grid place-items-center shrink-0">
+                    <Mail className="size-4" />
                   </div>
                   <div>
-                    <span className="font-semibold text-foreground block mb-0.5">
-                      {isAr ? "البريد الإلكتروني المعتمد" : "Official Support Email"}
+                    <span className="font-semibold text-foreground block mb-0.5 text-xs sm:text-sm">
+                      {isAr ? "البريد الإلكتروني" : "Support Email"}
                     </span>
                     <a
                       href={`mailto:${settings.supportEmail || COMPANY.email}`}
@@ -123,31 +129,31 @@ function ContactPage() {
                   </div>
                 </li>
 
-                <li className="flex items-start gap-3.5">
-                  <div className="size-10 rounded-xl bg-primary/15 text-primary grid place-items-center shrink-0">
-                    <MapPin className="size-5" />
+                <li className="flex items-start gap-3">
+                  <div className="size-9 rounded-xl bg-primary/15 text-primary grid place-items-center shrink-0">
+                    <MapPin className="size-4" />
                   </div>
                   <div>
-                    <span className="font-semibold text-foreground block mb-0.5">
-                      {isAr ? "نطاق التغطية والعمليات" : "Platform Coverage"}
+                    <span className="font-semibold text-foreground block mb-0.5 text-xs sm:text-sm">
+                      {isAr ? "النطاق" : "Coverage"}
                     </span>
-                    <span className="text-xs text-muted-foreground leading-relaxed">
-                      {isAr ? "منصة رقمية موجهة لعموم أمريكا الشمالية (الولايات المتحدة وكندا)" : "Digital platform serving North American telecom users (US & Canada)"}
+                    <span className="text-xs text-muted-foreground">
+                      {isAr ? "الولايات المتحدة وكندا (NANP)" : "United States & Canada (NANP)"}
                     </span>
                   </div>
                 </li>
               </ul>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-border/60 text-xs text-muted-foreground">
+            <div className="mt-6 pt-4 border-t border-border/60 text-xs text-muted-foreground">
               {isAr
-                ? "ساعات العمل: من الإثنين إلى الجمعة، 8:00 صباحاً – 6:00 مساءً بالتوقيت الشرقي."
-                : "Operating hours: Monday – Friday, 8:00 AM – 6:00 PM Eastern Time."}
+                ? "ساعات العمل: الإثنين – الجمعة، 8 ص – 6 م بتوقيت شرق أمريكا."
+                : "Hours: Mon – Fri, 8:00 AM – 6:00 PM ET."}
             </div>
           </div>
 
           {/* Contact Form */}
-          <div className="glass-panel p-8 rounded-3xl border border-border/80">
+          <div className="glass-panel p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-border/80">
             {submitted ? (
               <div className="text-center py-12 space-y-4">
                 <div className="size-14 rounded-full bg-emerald-500/20 text-emerald-400 grid place-items-center mx-auto">

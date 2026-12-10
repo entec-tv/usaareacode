@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, Suspense, lazy } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 import {
   ArrowLeft,
   Copy,
@@ -23,6 +24,7 @@ import {
 
 import { useI18n } from "@/lib/i18n";
 import { COMPANY } from "@/data/company";
+import { getRelatedPostsForCode } from "@/data/blog";
 import {
   AREA_CODES,
   AREA_CODE_MAP,
@@ -31,9 +33,19 @@ import {
 } from "@/data/areaCodes";
 import { getAreaCodeCoordinates } from "@/data/geoCoordinates";
 import { localTime, callingWindow, lookup } from "@/lib/nanp";
+import {
+  getNearbyAreaCodes,
+  getStateDialingRule,
+  ORIGINAL_1947_NPAS,
+  regionToSlug,
+} from "@/lib/geo-seo";
 import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logEngagementEvent } from "@/lib/collections";
 import { isFirebaseConfigured } from "@/lib/firebase";
-import { getAreaNarrative, generateAndSaveNarrative } from "@/lib/ai-narrative-service";
+import {
+  getAreaNarrative,
+  generateAndSaveNarrative,
+  synthesizeAuthoritativeNarrative,
+} from "@/lib/ai-narrative-service";
 
 import { AreaCodeNarrativeSection } from "@/components/landing/AreaCodeNarrativeSection";
 import { GoogleAdBanner } from "@/components/ads/GoogleAdBanner";
@@ -43,38 +55,101 @@ import { Footer } from "@/components/site/Footer";
 const AreaCodeLeafletMap = lazy(() => import("@/components/map/AreaCodeLeafletMap").then(m => ({ default: m.AreaCodeLeafletMap })));
 
 export const Route = createFileRoute("/$npa")({
+  loader: ({ params }) => {
+    const matches = AREA_CODE_MAP[params.npa] ?? [];
+    if (matches.length === 0) {
+      throw notFound();
+    }
+    return { npa: params.npa };
+  },
   component: NpaRouteComponent,
+  notFoundComponent: NpaNotFoundComponent,
   head: (ctx) => {
     const { npa } = ctx.params;
+    const isAr = isArabicMatchContext(ctx);
     const matches = AREA_CODE_MAP[npa] ?? [];
     const item = matches[0];
-    
+
     if (!item) {
       return {
         meta: [
-          { title: `${npa} Area Code Not Found | ${COMPANY.name}` },
-          { name: "description", content: `No records found for area code ${npa}.` }
-        ]
+          {
+            title: isAr
+              ? `مفتاح المنطقة ${npa} غير موجود | ${COMPANY.name}`
+              : `${npa} Area Code Not Found | ${COMPANY.name}`,
+          },
+          {
+            name: "description",
+            content: isAr
+              ? `لم يتم العثور على مفتاح المنطقة ${npa} في خطة الترقيم بأمريكا الشمالية.`
+              : `No records found for area code ${npa} in the North American Numbering Plan.`,
+          },
+          { name: "robots", content: "noindex, follow" },
+        ],
       };
     }
 
-    const title = `${npa} Area Code - ${item.regionName} | Timezone & Carrier | ${COMPANY.brand}`;
-    const description = `Instant lookup for the ${npa} area code in ${item.regionName}, ${item.country}. Check live TCPA calling windows, timezone (${item.tzLabel}), and dominant carrier details.`;
-    const keywords = `area code ${npa}, ${npa} area code, ${item.regionName} area code, ${item.cities[0]} phone code, ${npa} timezone, ${npa} calling window`;
+    const primaryCity = item.cities[0] || item.regionName;
+    const title = isAr
+      ? `كود المنطقة ${npa}: ${primaryCity}، ${item.region} – الموقع والتوقيت | ${COMPANY.name}`
+      : `${npa} Area Code: ${primaryCity}, ${item.region} – Location & Time Zone | ${COMPANY.name}`;
+    const description = isAr
+      ? `استعلام فوري عن مفتاح المنطقة ${npa} في ${item.cities.slice(0, 3).join("، ")} (${item.regionName}). التوقيت الحي ${item.tzLabel}، ساعات الاتصال المسموحة TCPA، والمشغلون الرئيسيون.`
+      : `Instant lookup for the ${npa} area code serving ${item.cities.slice(0, 3).join(", ")} in ${item.regionName}. Live ${item.tzLabel} clock, TCPA calling windows, overlays${item.overlays.length ? ` (${item.overlays.join(", ")})` : ""}, and carrier data.`;
+    const keywords = isAr
+      ? `مفتاح ${npa}, كود ${npa}, فتح خط ${npa}, ${primaryCity}, ${item.regionName}, توقيت ${npa}`
+      : `area code ${npa}, ${npa} area code, ${item.regionName} area code, ${primaryCity} phone code, ${npa} timezone, ${npa} calling window`;
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { name: "keywords", content: keywords },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description }
-      ]
-    };
-  }
+    return buildLocaleHeadMeta({
+      title,
+      description,
+      keywords,
+      ogImage: {
+        url: `${COMPANY.url}/og/npa/${npa}.svg`,
+        alt: `Area Code ${npa} (${primaryCity}, ${item.region}) — ${COMPANY.name}`,
+      },
+    });
+  },
 });
+
+function NpaNotFoundComponent() {
+  const { npa } = useParams({ strict: false }) as { npa?: string };
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
+  const code = npa ?? "";
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 py-12">
+        <div className="glass-panel p-8 sm:p-12 text-center rounded-3xl border border-dashed border-border/90">
+          <h1 className="text-xl font-bold text-foreground">
+            {isAr ? `لا توجد نتائج مطابقة للكود "${code}"` : `No matching records found for area code "${code}"`}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            {isAr ? "تأكد من إدخال مفتاح منطقة صحيح مكون من 3 أرقام." : "Verify you entered a valid 3-digit North American area code."}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Link to="/" className="btn-primary inline-flex">
+              {isAr ? "العودة للصفحة الرئيسية" : "Return Home"}
+            </Link>
+            {["212", "310", "305", "416", "800"].map((sample) => (
+              <Link
+                key={sample}
+                to="/$npa"
+                params={{ npa: sample }}
+                className="px-3 py-2 rounded-xl border border-border bg-card text-xs font-mono font-semibold hover:border-primary/50"
+              >
+                {sample}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 // Reusable Area Code Intelligence Dossier Card
 function UsFlagBadge({ className = "w-4 h-2.5" }: { className?: string }) {
@@ -244,7 +319,7 @@ function AreaCodeCard({
       {/* Grid of Mini Cards for Specs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/60">
         <div className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider">{isAr ? "الشبكة" : "Carrier"}</span>
+          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider">{isAr ? "المشغل الأساسي بالمنطقة" : "Incumbent Carrier"}</span>
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate" title={carrier}>{carrier}</span>
         </div>
         <div className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
@@ -258,13 +333,15 @@ function AreaCodeCard({
           <div className="flex items-center gap-1 flex-wrap">
             {item.overlays && item.overlays.length > 0 ? (
               item.overlays.map((ov) => (
-                <button
+                <Link
                   key={ov}
+                  to="/$npa"
+                  params={{ npa: ov }}
                   onClick={() => onInspectCode?.(ov)}
                   className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
                 >
                   {ov}
-                </button>
+                </Link>
               ))
             ) : (
               <span className="text-xs text-slate-400 dark:text-slate-500">-</span>
@@ -280,13 +357,15 @@ function AreaCodeCard({
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
             {relatedCodes.slice(0, 10).map((a) => (
-              <button
+              <Link
                 key={a.code}
+                to="/$npa"
+                params={{ npa: a.code }}
                 onClick={() => onInspectCode?.(a.code)}
                 className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 dark:border-slate-700 dark:bg-slate-800/50 rounded font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
               >
                 {a.code}
-              </button>
+              </Link>
             ))}
             {relatedCodes.length > 10 && (
               <span className="text-[10px] text-slate-400 font-medium pl-1">
@@ -350,16 +429,62 @@ function AreaCodeMapCard({
   );
 }
 
+function buildNpaFaqs(item: AreaCode) {
+  const primaryCity = item.cities[0] || item.regionName;
+  const countryName =
+    item.country === "US"
+      ? "the United States"
+      : item.country === "CA"
+        ? "Canada"
+        : item.country === "TF"
+          ? "North America (Toll-Free)"
+          : "the Caribbean NANP region";
+
+  const dialingAnswer =
+    item.overlays.length > 0
+      ? `Yes. Area code ${item.code} shares its boundary with overlay area codes (${item.overlays.join(", ")}), so 10-digit dialing is mandatory for all local calls.`
+      : item.mandatory10Digit
+        ? `Area code ${item.code} uses 10-digit dialing under North American Numbering Plan rules.`
+        : `Area code ${item.code} operates under standard NANP dialing rules.`;
+
+  const riskNote = item.risk
+    ? " Note: This Caribbean NANP area code is flagged for potential Wangiri (one-ring) international toll fraud."
+    : "";
+  const rule = getStateDialingRule(item.region, item.country);
+
+  return [
+    {
+      question: `Where is area code ${item.code} located?`,
+      answer: `Area code ${item.code} serves ${item.regionName} (${item.region}) in ${countryName}, covering cities and rate centers including ${item.cities.join(", ")}.`,
+    },
+    {
+      question: `What time zone is area code ${item.code} in?`,
+      answer: `Area code ${item.code} operates in the ${item.tzLabel} timezone (${item.timezone}).`,
+    },
+    {
+      question: `What are the legal calling hours for area code ${item.code}?`,
+      answer: rule.detailEn,
+    },
+    {
+      question: `Does area code ${item.code} have overlays or require 10-digit dialing?`,
+      answer: `${dialingAnswer}${riskNote}`,
+    },
+  ];
+}
+
 function NpaRouteComponent() {
   const { npa } = Route.useParams();
   const { t, lang } = useI18n();
   const isAr = lang === "ar";
-  const navigate = useNavigate();
 
   const [now, setNow] = useState(new Date());
   const [copiedToast, setCopiedToast] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [selectedHeroMatchIdx, setSelectedHeroMatchIdx] = useState(0);
+
+  useEffect(() => {
+    setSelectedHeroMatchIdx(0);
+  }, [npa]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -444,6 +569,58 @@ function NpaRouteComponent() {
     return lookupResult.matches[clamped] || lookupResult.matches[0];
   }, [lookupResult.matches, selectedHeroMatchIdx]);
 
+  const nearbyCodes = useMemo(
+    () => (activeHeroMatch ? getNearbyAreaCodes(activeHeroMatch, activeAreaCodes, 6) : []),
+    [activeHeroMatch, activeAreaCodes],
+  );
+
+  const heroCoords = useMemo(
+    () => (activeHeroMatch ? getAreaCodeCoordinates(activeHeroMatch) : null),
+    [activeHeroMatch],
+  );
+
+  const stateRule = useMemo(
+    () =>
+      activeHeroMatch
+        ? getStateDialingRule(activeHeroMatch.region, activeHeroMatch.country)
+        : null,
+    [activeHeroMatch],
+  );
+
+  const stateSlug = activeHeroMatch ? regionToSlug(activeHeroMatch.regionName) : "";
+  const relatedPosts = useMemo(
+    () => (activeHeroMatch ? getRelatedPostsForCode(activeHeroMatch.code, 2) : []),
+    [activeHeroMatch],
+  );
+
+  const fallbackNarrative = useMemo(() => {
+    if (!activeHeroMatch) return null;
+    const primaryCity =
+      (activeHeroMatch.cities && activeHeroMatch.cities.length > 0 && activeHeroMatch.cities[0]) ||
+      activeHeroMatch.regionName ||
+      activeHeroMatch.region;
+    return synthesizeAuthoritativeNarrative({
+      code: activeHeroMatch.code,
+      city: primaryCity,
+      region: activeHeroMatch.regionName || activeHeroMatch.region,
+      state: activeHeroMatch.regionName || activeHeroMatch.region,
+      country: activeHeroMatch.country || "US",
+      timezone: activeHeroMatch.tzLabel || activeHeroMatch.timezone || "Eastern Time (ET)",
+      carrier: activeHeroMatch.carrier || "",
+      cities: activeHeroMatch.cities,
+      overlays: activeHeroMatch.overlays,
+      mandatory10Digit: activeHeroMatch.mandatory10Digit,
+      ...(heroCoords ? { coords: heroCoords } : {}),
+      nearbyCodes: nearbyCodes.map((n) => ({
+        code: n.item.code,
+        city: n.item.cities[0] || n.item.regionName,
+        distanceMi: n.distanceMi,
+      })),
+      ...(stateRule ? { ruleSummaryEn: stateRule.detailEn } : {}),
+      risk: activeHeroMatch.risk,
+    });
+  }, [activeHeroMatch, heroCoords, nearbyCodes, stateRule]);
+
   const { data: activeNarrative, isLoading: isNarrativeLoading } = useQuery({
     queryKey: ["areaNarrative", activeHeroMatch?.code],
     queryFn: async () => {
@@ -471,6 +648,70 @@ function NpaRouteComponent() {
     staleTime: 1000 * 60 * 60 * 24,
   });
 
+  const displayedNarrative = activeNarrative ?? fallbackNarrative;
+
+  const npaFaqs = useMemo(
+    () => (activeHeroMatch ? buildNpaFaqs(activeHeroMatch) : []),
+    [activeHeroMatch],
+  );
+
+  const npaJsonLd = useMemo(() => {
+    if (!activeHeroMatch) return null;
+    const primaryCity = activeHeroMatch.cities[0] || activeHeroMatch.regionName;
+    const homeUrl = isAr ? `${COMPANY.url}/ar` : COMPANY.url;
+    const pageUrl = isAr ? `${COMPANY.url}/ar/${activeHeroMatch.code}` : `${COMPANY.url}/${activeHeroMatch.code}`;
+    const stateUrl = isAr ? `${COMPANY.url}/ar/state/${stateSlug}` : `${COMPANY.url}/state/${stateSlug}`;
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: isAr ? "الرئيسية" : "Home", item: homeUrl },
+            { "@type": "ListItem", position: 2, name: activeHeroMatch.regionName, item: stateUrl },
+            { "@type": "ListItem", position: 3, name: isAr ? `مفتاح ${activeHeroMatch.code}` : `Area Code ${activeHeroMatch.code}`, item: pageUrl },
+          ],
+        },
+        {
+          "@type": "WebPage",
+          name: `Area Code ${activeHeroMatch.code} — ${primaryCity}, ${activeHeroMatch.regionName} Phone Intelligence`,
+          description: `Lookup timezone (${activeHeroMatch.tzLabel}), TCPA calling hours, carrier info, and cities for area code ${activeHeroMatch.code} in ${activeHeroMatch.regionName}.`,
+          url: pageUrl,
+          author: { "@id": `${COMPANY.url}/#organization` },
+          publisher: { "@id": `${COMPANY.url}/#organization` },
+          about: {
+            "@type": "Place",
+            name: `${primaryCity}, ${activeHeroMatch.regionName}`,
+            ...(heroCoords
+              ? {
+                  geo: {
+                    "@type": "GeoCoordinates",
+                    latitude: heroCoords[0],
+                    longitude: heroCoords[1],
+                  },
+                }
+              : {}),
+            containedInPlace: {
+              "@type": "AdministrativeArea",
+              name: activeHeroMatch.regionName,
+            },
+          },
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: npaFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer,
+            },
+          })),
+        },
+      ],
+    };
+  }, [activeHeroMatch, npaFaqs, isAr, stateSlug, heroCoords]);
+
   const copyDossierHandler = (item: AreaCode) => {
     const clock = localTime(item.timezone, now);
     const win = callingWindow(clock.hour);
@@ -497,17 +738,34 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
   if (!activeHeroMatch) {
     return (
-      <div className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 py-12">
-        <div className="glass-panel p-8 sm:p-12 text-center rounded-3xl border border-dashed border-border/90">
-          <h3 className="text-xl font-bold text-foreground">
-            {isAr ? `لا توجد نتائج مطابقة للكود "${npa}"` : `No matching records found for area code "${npa}"`}
-          </h3>
-          <div className="mt-6">
-            <Link to="/" className="btn-primary inline-flex">
-              {isAr ? "العودة للصفحة الرئيسية" : "Return Home"}
-            </Link>
+      <div className="flex flex-col min-h-screen bg-background">
+        <Header />
+        <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 py-12">
+          <div className="glass-panel p-8 sm:p-12 text-center rounded-3xl border border-dashed border-border/90">
+            <h1 className="text-xl font-bold text-foreground">
+              {isAr ? `لا توجد نتائج مطابقة للكود "${npa}"` : `No matching records found for area code "${npa}"`}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-2">
+              {isAr ? "تأكد من إدخال مفتاح منطقة صحيح مكون من 3 أرقام." : "Verify you entered a valid 3-digit North American area code."}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <Link to="/" className="btn-primary inline-flex">
+                {isAr ? "العودة للصفحة الرئيسية" : "Return Home"}
+              </Link>
+              {["212", "310", "305", "416", "800"].map((sample) => (
+                <Link
+                  key={sample}
+                  to="/$npa"
+                  params={{ npa: sample }}
+                  className="px-3 py-2 rounded-xl border border-border bg-card text-xs font-mono font-semibold hover:border-primary/50"
+                >
+                  {sample}
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -524,27 +782,44 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
       )}
 
       <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 py-6 sm:py-10 z-10">
-        <div className="mb-6 flex items-center justify-between">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="size-4" />
-            <span>{isAr ? "العودة للبحث" : "Back to Search"}</span>
-          </Link>
-        </div>
+        <nav aria-label="Breadcrumb" className="mb-6 flex items-center justify-between flex-wrap gap-2">
+          <ol className="flex items-center gap-2 text-xs text-muted-foreground">
+            <li>
+              <Link to="/" className="inline-flex items-center gap-1.5 font-medium hover:text-foreground transition-colors">
+                <ArrowLeft className="size-3.5 rtl:rotate-180" />
+                <span>{isAr ? "الرئيسية" : "Home"}</span>
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link
+                to="/state/$state"
+                params={{ state: stateSlug }}
+                className="font-medium text-foreground/80 hover:text-primary transition-colors"
+              >
+                {activeHeroMatch.regionName}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li className="font-mono font-bold text-primary">{activeHeroMatch.code}</li>
+          </ol>
+        </nav>
 
         <div className="space-y-4 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
-                <Zap className="size-5 text-primary" />
-                <span>{isAr ? `تقرير متكامل عن الكود ${activeHeroMatch.code}` : `Area Code ${activeHeroMatch.code} Dossier`}</span>
+              <h1 className="font-display text-xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
+                <Zap className="size-4 sm:size-5 text-primary shrink-0" />
+                <span>
+                  {isAr
+                    ? `مفتاح ${activeHeroMatch.code} — ${activeHeroMatch.cities[0] || activeHeroMatch.regionName} (${activeHeroMatch.region})`
+                    : `Area Code ${activeHeroMatch.code} — ${activeHeroMatch.cities[0] || activeHeroMatch.regionName}, ${activeHeroMatch.region}`}
+                </span>
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 {isAr
-                  ? "بيانات التوقيت والولاية والمشغل ونوافذ الاتصال القانونية المعتمدة"
-                  : "Jurisdiction, TCPA safe calling windows, facility carriers and live local clocks."}
+                  ? `${activeHeroMatch.regionName} · ${activeHeroMatch.tzLabel}`
+                  : `${activeHeroMatch.regionName} · ${activeHeroMatch.tzLabel} Live Time & TCPA Status`}
               </p>
             </div>
           </div>
@@ -569,16 +844,128 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             </div>
 
             <AreaCodeNarrativeSection
-              narrative={activeNarrative ?? null}
-              isLoading={isNarrativeLoading}
+              narrative={displayedNarrative ?? null}
+              isLoading={isNarrativeLoading && !displayedNarrative}
               isAr={isAr}
             />
+
+            {/* Programmatic Data Depth: Verified Specs, Jurisdictional Curfew & Neighboring Codes */}
+            <section className="rounded-2xl border border-border/80 bg-card/60 p-4 sm:p-5 space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div className="p-3 rounded-xl bg-background/60 border border-border/60">
+                  <span className="text-[10px] uppercase font-mono text-muted-foreground block">
+                    {isAr ? "الإحداثيات" : "Coordinates"}
+                  </span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {heroCoords ? `${heroCoords[0].toFixed(2)}°, ${heroCoords[1].toFixed(2)}°` : "—"}
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-background/60 border border-border/60">
+                  <span className="text-[10px] uppercase font-mono text-muted-foreground block">
+                    {isAr ? "التصنيف" : "Classification"}
+                  </span>
+                  <span className="font-semibold text-foreground">
+                    {ORIGINAL_1947_NPAS.has(activeHeroMatch.code)
+                      ? isAr ? "أصلي (1947)" : "Original 1947 NPA"
+                      : activeHeroMatch.overlays.length > 0
+                        ? isAr ? "مفتاح متداخل" : "Overlay NPA"
+                        : isAr ? "مفتاح مستقل" : "Dedicated NPA"}
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-background/60 border border-border/60">
+                  <span className="text-[10px] uppercase font-mono text-muted-foreground block">
+                    {isAr ? "قاعدة التوقيت" : "Curfew Rule"}
+                  </span>
+                  <span className="font-semibold text-foreground truncate block">
+                    {stateRule ? (isAr ? stateRule.windowAr : stateRule.windowEn) : activeHeroMatch.tzLabel}
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-background/60 border border-border/60">
+                  <span className="text-[10px] uppercase font-mono text-muted-foreground block">
+                    {isAr ? "دليل الولاية" : "Jurisdiction Hub"}
+                  </span>
+                  <Link
+                    to="/state/$state"
+                    params={{ state: stateSlug }}
+                    className="font-semibold text-primary hover:underline truncate block"
+                  >
+                    {activeHeroMatch.regionName} ({activeHeroMatch.region}) →
+                  </Link>
+                </div>
+              </div>
+
+              {nearbyCodes.length > 0 && (
+                <div className="pt-3 border-t border-border/60 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {isAr ? "أكواد مجاورة جغرافياً:" : "Nearby Area Codes:"}
+                  </span>
+                  {nearbyCodes.map(({ item: n, distanceMi }) => (
+                    <Link
+                      key={n.code}
+                      to="/$npa"
+                      params={{ npa: n.code }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background/80 hover:bg-primary/15 hover:border-primary/40 border border-border/70 text-xs transition-colors"
+                    >
+                      <span className="font-mono font-bold text-primary">{n.code}</span>
+                      <span className="text-muted-foreground">{n.cities[0] || n.region}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground/80">
+                        · {distanceMi}mi
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {relatedPosts.length > 0 && (
+                <div className="pt-3 border-t border-border/60 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {isAr ? "أدلة ذات صلة:" : "Related Guides:"}
+                  </span>
+                  {relatedPosts.map((post) => (
+                    <Link
+                      key={post.slug}
+                      to="/blog/$slug"
+                      params={{ slug: post.slug }}
+                      className="px-2.5 py-1 rounded-lg bg-background/80 hover:bg-primary/15 hover:border-primary/40 border border-border/70 text-xs font-medium text-foreground/90 hover:text-primary transition-colors"
+                    >
+                      {isAr && post.titleAr ? post.titleAr : post.title} →
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Programmatic SEO FAQ matching FAQPage JSON-LD (collapsible to keep UI clean) */}
+            <section className="rounded-2xl border border-border/80 bg-card/60 p-5 sm:p-6 space-y-3" aria-labelledby="npa-faq-heading">
+              <h2 id="npa-faq-heading" className="font-display text-base sm:text-lg font-bold text-foreground">
+                {isAr ? `أسئلة شائعة: كود ${activeHeroMatch.code}` : `Quick Answers: Area Code ${activeHeroMatch.code}`}
+              </h2>
+              <div className="divide-y divide-border/60">
+                {npaFaqs.map((faq, idx) => (
+                  <details key={idx} className="group py-2.5">
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-foreground hover:text-primary transition-colors">
+                      <span>{faq.question}</span>
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                    </summary>
+                    <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
 
             <GoogleAdBanner format="horizontal" />
           </div>
         </div>
       </main>
       <Footer />
+      {npaJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(npaJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
     </div>
   );
 }

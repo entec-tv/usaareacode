@@ -638,34 +638,46 @@ export const LOCATIONS_CATALOG: LocationItem[] = [
   },
 ];
 
-import cityTimezones from "city-timezones";
-
 // Pre-compute normalized predefined names for fast lookup
 const predefinedNames = new Set(
-  LOCATIONS_CATALOG.map((l) => l.nameEn.toLowerCase())
+  LOCATIONS_CATALOG.map((l) => l.nameEn.toLowerCase()),
 );
 
-// Map external city-timezones data to LocationItem structure
-const externalLocations: LocationItem[] = cityTimezones.cityMapping
-  .filter((c: any) => c.timezone && !predefinedNames.has(c.city.toLowerCase()))
-  .map((c: any, index: number) => ({
-    id: `ext-${c.iso2}-${c.city_ascii.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}-${index}`,
-    nameEn: c.city,
-    nameAr: c.city, // Fallback to English for external cities
-    regionEn: c.province || c.country,
-    regionAr: c.province || c.country, // Fallback
-    countryCode: c.iso2 || "US",
-    countryEn: c.country,
-    countryAr: c.country, // Fallback
-    timezone: c.timezone,
-    isUS: c.iso2 === "US",
-    category: "world",
-  }));
+let cachedExtendedCatalog: LocationItem[] | null = null;
+let extendedCatalogPromise: Promise<LocationItem[]> | null = null;
 
-export const EXTENDED_LOCATIONS_CATALOG: LocationItem[] = [
-  ...LOCATIONS_CATALOG,
-  ...externalLocations,
-];
+/**
+ * Lazily loads city-timezones (~1.6MB) only when a user opens/searches
+ * for cities outside the curated LOCATIONS_CATALOG, keeping initial bundle tiny.
+ */
+export async function loadExtendedLocationsCatalog(): Promise<LocationItem[]> {
+  if (cachedExtendedCatalog) return cachedExtendedCatalog;
+  if (!extendedCatalogPromise) {
+    extendedCatalogPromise = import("city-timezones").then((mod) => {
+      const cityTimezones = (mod as any).default ?? mod;
+      const mapping: any[] = cityTimezones?.cityMapping ?? [];
+      const externalLocations: LocationItem[] = mapping
+        .filter((c) => c?.timezone && c?.city && !predefinedNames.has(String(c.city).toLowerCase()))
+        .map((c, index) => ({
+          id: `ext-${c.iso2}-${String(c.city_ascii || c.city).replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}-${index}`,
+          nameEn: c.city,
+          nameAr: c.city,
+          regionEn: c.province || c.country || "",
+          regionAr: c.province || c.country || "",
+          countryCode: c.iso2 || "US",
+          countryEn: c.country || "",
+          countryAr: c.country || "",
+          timezone: c.timezone,
+          isUS: c.iso2 === "US",
+          category: "world" as const,
+        }));
+
+      cachedExtendedCatalog = [...LOCATIONS_CATALOG, ...externalLocations];
+      return cachedExtendedCatalog;
+    });
+  }
+  return extendedCatalogPromise;
+}
 
 export const DEFAULT_SOURCE_LOCATION: LocationItem =
   LOCATIONS_CATALOG.find((l) => l.isDefaultSource) ?? LOCATIONS_CATALOG[0]!;

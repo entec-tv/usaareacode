@@ -43,6 +43,7 @@ export interface BulkExtractorTabProps {
   isAr: boolean;
   t: (key: string) => string;
   onNavigateLookup?: (code: string) => void;
+  headingAs?: "h1" | "h2";
 }
 
 export interface ExtractedItem {
@@ -69,7 +70,8 @@ Office: 312-555-0100  Mobile: 646-555-0200  Chicago Loop Headquarters
 Toll-Free Support: 1-800-555-4321 ext 800  Customer Service Center
 High-Risk Call: +1 (876) 555-9123  Offshore lottery scam pattern`;
 
-export function BulkExtractorTab({ isAr, t }: BulkExtractorTabProps) {
+export function BulkExtractorTab({ isAr, t, headingAs = "h2" }: BulkExtractorTabProps) {
+  const HeadingTag = headingAs;
   const now = useMemo(() => new Date(), []);
 
   // Main Input State
@@ -77,7 +79,7 @@ export function BulkExtractorTab({ isAr, t }: BulkExtractorTabProps) {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [progressText, setProgressText] = useState<string>("");
-  const [optionsOpen, setOptionsOpen] = useState<boolean>(true);
+  const [optionsOpen, setOptionsOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Processing Options
@@ -625,28 +627,26 @@ export function BulkExtractorTab({ isAr, t }: BulkExtractorTabProps) {
       )}
 
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2.5">
-            <div className="size-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <Sparkles className="size-4" />
+          <HeadingTag className="font-display text-lg sm:text-2xl font-bold text-foreground flex items-center gap-2">
+            <div className="size-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+              <Sparkles className="size-3.5" />
             </div>
             <span>
-              {isAr
-                ? "أداة استخراج وتنظيف أرقام الهواتف والبيانات بالجملة"
-                : "Enterprise Phone Extractor & Bulk Cleanser"}
+              {isAr ? "استخراج وتنظيف الأرقام بالجملة" : "Bulk Phone Extractor"}
             </span>
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          </HeadingTag>
+          <p className="text-xs text-muted-foreground mt-1">
             {isAr
-              ? "استخرج الأرقام من نصوص المكالمات، جداول Excel، مستندات Word، وحدد أسماء العملاء، ساعات TCPA المباشرة، وحظر الاحتيال."
-              : "Intelligent auto-detection engine for mixed lead notes, Excel workbooks, Word docs, and area code lists with live TCPA curfews."}
+              ? "الصق نصاً أو اسحب ملفات CSV و Excel و Word لفحص الأرقام وساعات TCPA."
+              : "Paste text or drop CSV, Excel, or Word files for validation and TCPA checks."}
           </p>
         </div>
       </div>
 
       {/* Main Extractor Card */}
-      <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-border/80 space-y-4 shadow-sm">
+      <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-border/80 space-y-4 shadow-sm">
         {/* Top Controls: Drag & Drop Zone + Actions */}
         <div
           onDragOver={(e) => {
@@ -995,7 +995,7 @@ export function BulkExtractorTab({ isAr, t }: BulkExtractorTabProps) {
           <div className="glass-panel p-4 rounded-2xl border border-border/80 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Filter Tabs */}
-              <div className="flex items-center gap-1 bg-card/70 p-1 rounded-xl border border-border/70 text-xs">
+              <div className="flex flex-wrap items-center gap-1 bg-card/70 p-1 rounded-xl border border-border/70 text-xs">
                 <button
                   type="button"
                   onClick={() => setFilterTab("all")}

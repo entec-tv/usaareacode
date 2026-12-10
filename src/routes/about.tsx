@@ -1,22 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Building2, CheckCircle2, Globe, Mail, MapPin, Phone, Radio, Shield, Users } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Globe, Mail, Radio, Shield } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { COMPANY } from "@/data/company";
 import { useI18n } from "@/lib/i18n";
+import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
-  head: () => ({
-    meta: [
-      { title: `About Us | ${COMPANY.name} Phone Intelligence` },
-      { 
-        name: "description", 
-        content: "Learn about ENTEC's mission to provide authoritative North American Numbering Plan (NANP) intelligence, area code lookups, and robocall fraud mitigation." 
-      },
-      { name: "keywords", content: "about ENTEC, phone intelligence company, NANP data provider, area code lookup company" }
-    ]
-  }),
+  head: (ctx) => {
+    const isAr = isArabicMatchContext(ctx);
+    return buildLocaleHeadMeta({
+      title: isAr ? `عن ENTEC | منصة ذكاء الاتصالات` : `About Us | ${COMPANY.name} Phone Intelligence`,
+      description: isAr
+        ? "تعرف على مهمة ENTEC في توفير بيانات مفاتيح المناطق بأمريكا الشمالية، امتثال TCPA، ورصد احتيال وانجيري."
+        : "Learn about ENTEC's mission to provide authoritative North American Numbering Plan (NANP) intelligence, area code lookups, and robocall fraud mitigation.",
+      keywords: isAr
+        ? "عن ENTEC, ذكاء الاتصالات, مفاتيح أمريكا, التحقق من الأرقام"
+        : "about ENTEC, phone intelligence company, NANP data provider, area code lookup company",
+    });
+  },
 });
 
 function AboutPage() {
@@ -27,108 +30,86 @@ function AboutPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/25 selection:text-primary">
       <Header />
 
-      <main className="flex-1 mx-auto max-w-5xl w-full px-4 sm:px-6 py-12">
+      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 py-8 sm:py-12">
         {/* Header Section */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="size-24 mx-auto mb-5 rounded-3xl p-1 bg-gradient-to-br from-cyan-500/30 via-primary/20 to-indigo-600/30 border border-cyan-400/40 shadow-[0_0_35px_rgba(6,182,212,0.35)] overflow-hidden">
-            <img src="/entec-logo.webp" alt="ENTEC Logo" className="w-full h-full object-cover rounded-[20px]" />
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+          <div className="size-16 sm:size-20 mx-auto mb-4 rounded-2xl p-1 bg-gradient-to-br from-cyan-500/30 via-primary/20 to-indigo-600/30 border border-cyan-400/40 shadow-[0_0_25px_rgba(6,182,212,0.3)] overflow-hidden">
+            <img src="/entec-logo.webp" alt="ENTEC Logo" className="w-full h-full object-cover rounded-[14px]" />
           </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-4">
-            <Building2 className="size-3.5 text-primary" />
-            <span>{isAr ? "عن شركة ENTEC" : "About ENTEC"}</span>
-          </div>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-gradient mb-4">
-            {isAr ? "بناء المعيار الذهبي لذكاء الاتصالات" : "The Gold Standard for NANP Telecom Intelligence"}
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-gradient mb-2.5">
+            {isAr ? "عن ENTEC" : "About ENTEC"}
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {COMPANY.description}
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {isAr
+              ? "منصة ذكاء اتصالات للتحقق الفوري من مفاتيح مناطق أمريكا الشمالية والامتثال الزمني وكشف الاحتيال."
+              : "Real-time North American numbering intelligence, TCPA window validation, and toll-fraud detection."}
           </p>
         </div>
 
         {/* Core Mission Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="size-10 rounded-xl bg-primary/15 text-primary grid place-items-center mb-4">
-              <Shield className="size-5" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 sm:mb-10">
+          <div className="glass-panel p-4 sm:p-5 rounded-2xl border border-border/70">
+            <div className="size-9 rounded-xl bg-primary/15 text-primary grid place-items-center mb-3">
+              <Shield className="size-4" />
             </div>
-            <h3 className="font-display text-lg font-bold text-foreground mb-2">
-              {isAr ? "امتثال TCPA و FCC" : "TCPA & FCC Compliance"}
-            </h3>
+            <h2 className="font-display text-base font-bold text-foreground mb-1.5">
+              {isAr ? "امتثال TCPA" : "TCPA Compliance"}
+            </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "توفير نوافذ اتصال قانونية بدقة الثواني لحماية المؤسسات من الغرامات التنظيمية بموجب المادة 47 من القانون الفيدرالي الأمريكي."
-                : "Real-time legal calling window calculations down to the exact second, protecting organizations from costly TCPA regulatory fines."}
+                ? "نوافذ اتصال قانونية (8 ص – 9 م) محسوبة بالثانية حسب توقيت كل كود."
+                : "Exact local calling-window status (8 AM – 9 PM) aligned with FCC rules."}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="size-10 rounded-xl bg-primary/15 text-primary grid place-items-center mb-4">
-              <Radio className="size-5" />
+          <div className="glass-panel p-4 sm:p-5 rounded-2xl border border-border/70">
+            <div className="size-9 rounded-xl bg-primary/15 text-primary grid place-items-center mb-3">
+              <Radio className="size-4" />
             </div>
-            <h3 className="font-display text-lg font-bold text-foreground mb-2">
-              {isAr ? "مكافحة احتيال وانجيري" : "Fraud Trap Interception"}
-            </h3>
+            <h2 className="font-display text-base font-bold text-foreground mb-1.5">
+              {isAr ? "كشف احتيال وانجيري" : "Fraud Interception"}
+            </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "رصد وتحييد أرقام الاحتيال الكاريبية باهظة الرسوم (Wangiri) ومكالمات الرنة الواحدة لمنع استنزاف أموال المستخدمين والشركات."
-                : "Continuous surveillance of Caribbean offshore NPAs to intercept one-ring Wangiri billing traps before calls are returned."}
+                ? "تحذير فوري من أكواد الكاريبي عالية الرسوم ومكالمات الرنة الواحدة."
+                : "Instant risk flagging for high-fee offshore NPAs and one-ring Wangiri traps."}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl border border-border/70">
-            <div className="size-10 rounded-xl bg-primary/15 text-primary grid place-items-center mb-4">
-              <Globe className="size-5" />
+          <div className="glass-panel p-4 sm:p-5 rounded-2xl border border-border/70">
+            <div className="size-9 rounded-xl bg-primary/15 text-primary grid place-items-center mb-3">
+              <Globe className="size-4" />
             </div>
-            <h3 className="font-display text-lg font-bold text-foreground mb-2">
-              {isAr ? "تغطية شاملة لكل أمريكا الشمالية" : "Complete NANP Coverage"}
-            </h3>
+            <h2 className="font-display text-base font-bold text-foreground mb-1.5">
+              {isAr ? "تغطية أمريكا الشمالية" : "NANP Coverage"}
+            </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isAr
-                ? "تغطية فورية لأكثر من 400 مفتاح منطقة و 50 ولاية ومقاطعة كندية بالربط مع قواعد بيانات NANPA الرسمية."
-                : "Direct alignment with official NANPA, CRTC, and FCC databases across 400+ active area codes and 50+ jurisdictions."}
+                ? "أكثر من 400 كود منطقة في أمريكا وكندا وفق بيانات NANPA و CRTC."
+                : "400+ active US & Canadian area codes synced with NANPA and CRTC registries."}
             </p>
           </div>
         </div>
 
         {/* Operations & Support Contact */}
-        <div className="glass-panel p-8 rounded-3xl border border-primary/30">
-          <h2 className="font-display text-2xl font-bold text-foreground mb-4">
-            {isAr ? "التواصل والعمليات التشغيلية" : "Platform Operations & Direct Support"}
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-            {isAr
-              ? "منصة ENTEC تعمل بنظام رقمي متكامل لمتابعة وتحديث بيانات الترقيم في أمريكا الشمالية. للمساعدة الفنية أو الاستفسارات المؤسسية، يمكنك التواصل معنا مباشرة."
-              : "ENTEC operates a continuous telecom intelligence platform serving users and organizations across the US and Canada. For technical assistance or corporate inquiries, reach out through our official channels."}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-            <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-card/60 border border-border/80">
-              <Mail className="size-5 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-foreground block mb-1">
-                  {isAr ? "البريد الإلكتروني المعتمد" : "Official Support Email"}
-                </span>
-                <a
-                  href={`mailto:${COMPANY.email}`}
-                  className="text-primary hover:underline text-xs font-mono font-medium"
-                >
-                  {COMPANY.email}
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-card/60 border border-border/80">
-              <Globe className="size-5 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-foreground block mb-1">
-                  {isAr ? "بوابة التواصل المباشرة" : "Direct Inquiry Desk"}
-                </span>
-                <span className="text-muted-foreground text-xs leading-relaxed block">
-                  {isAr ? "متاحة على مدار الأسبوع لاستقبال الرسائل" : "24/7 online message intake and prompt resolution"}
-                </span>
-              </div>
-            </div>
+        <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-bold text-foreground">
+              {isAr ? "الدعم والتواصل المباشر" : "Direct Support"}
+            </h2>
+            <a
+              href={`mailto:${COMPANY.email}`}
+              className="inline-flex items-center gap-2 text-primary hover:underline text-xs font-mono font-medium"
+            >
+              <Mail className="size-3.5" />
+              <span>{COMPANY.email}</span>
+            </a>
           </div>
+
+          <Link to="/contact" className="btn-primary text-xs px-4 py-2 shrink-0">
+            <span>{isAr ? "راسلنا الآن" : "Contact Team"}</span>
+            <ArrowRight className="size-3.5 rtl:rotate-180" />
+          </Link>
         </div>
       </main>
 

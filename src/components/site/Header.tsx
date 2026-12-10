@@ -24,6 +24,7 @@ import {
   Moon,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { toLocaleHref } from "@/lib/seo-meta";
 import { ScamReportModal } from "./ScamReportModal";
 import { logEngagementEvent } from "@/lib/collections";
 
@@ -96,6 +97,13 @@ const COMPANY_LINKS = [
     descEn: "Our mission, data sources & team",
     descAr: "رؤيتنا، مصادر البيانات وفريق العمل",
     icon: Info,
+  },
+  {
+    to: "/state",
+    key: "nav_states",
+    descEn: "Browse US states & Canadian provinces",
+    descAr: "تصفح كافة الولايات والمقاطعات",
+    icon: Globe2,
   },
   {
     to: "/methodology",
@@ -227,6 +235,8 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
             <img
               src="/entec-logo.webp"
               alt="ENTEC Logo"
+              width={36}
+              height={36}
               className="w-full h-full object-cover rounded-[8px]"
             />
           </div>
@@ -369,11 +379,11 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
                       </>
                     );
 
-                    if (tool.id === "converter") {
+                    if (tool.id === "converter" || tool.id === "bulk") {
                       return (
                         <Link
                           key={tool.id}
-                          to="/converter"
+                          to={tool.id === "converter" ? "/converter" : "/extractor"}
                           onClick={() => setToolsDropdownOpen(false)}
                           className={`w-full flex items-start gap-2.5 p-2 rounded-xl transition-all text-left rtl:text-right cursor-pointer ${
                             isActive
@@ -505,7 +515,7 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
           {/* Quick Access to Bookmarks / Saved */}
           <button
             onClick={() => handleToolClick("saved")}
-            className={`p-2 rounded-xl border transition-all cursor-pointer ${
+            className={`hidden sm:inline-flex p-2 rounded-xl border transition-all cursor-pointer ${
               isHomePage && activeTab === "saved"
                 ? "bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-sm shadow-amber-500/20"
                 : "border-border/60 bg-card/40 text-muted-foreground hover:text-amber-300 hover:border-amber-400/30"
@@ -525,7 +535,7 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
               setScamModalOpen(true);
               logEngagementEvent({ action: "report_modal_open" });
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-all cursor-pointer shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-all cursor-pointer shadow-xs"
             title={isAr ? "الإبلاغ عن رقم احتيالي" : "Report Phone Scam"}
             aria-label={isAr ? "الإبلاغ عن رقم احتيالي" : "Report Phone Scam"}
           >
@@ -533,8 +543,11 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
             <span className="hidden sm:inline">{isAr ? "إبلاغ عن احتيال" : "Report Scam"}</span>
           </button>
 
-          <button
-            onClick={() => {
+          <a
+            href={toLocaleHref(routerState.location.publicHref || "/", lang === "en" ? "ar" : "en")}
+            hrefLang={lang === "en" ? "ar" : "en"}
+            onClick={(e) => {
+              e.preventDefault();
               const nextLang = lang === "en" ? "ar" : "en";
               toggle();
               logEngagementEvent({ action: "lang_toggle", target: nextLang });
@@ -544,7 +557,7 @@ export function Header({ activeTab, onSelectTab }: HeaderProps) {
           >
             <Languages className="size-3.5 text-primary" />
             <span>{lang === "en" ? "العربية" : "English"}</span>
-          </button>
+          </a>
 
           {/* Apple Style Light / Dark Theme Toggle */}
           <button

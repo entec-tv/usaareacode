@@ -2,6 +2,16 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import {
+  isAiBot,
+  isSearchEngineBot,
+  isRateLimited,
+  getClientIp,
+  botBlockedResponse,
+  rateLimitedResponse,
+} from "./lib/bot-protection";
+import { renderOgCardResponse } from "./lib/og-image";
+import { INDEXNOW_KEY } from "./lib/seo-meta";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,17 +54,104 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Security headers added to every HTML response
+const SECURITY_HEADERS: Record<string, string> = {
+  "X-Robots-Tag": "noai, noimageai",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "interest-cohort=(), browsing-topics=()",
+};
+
+// ── Legacy URL redirects (old site → v2) ────────────────────────────
+// The previous site used /code/NNN and *.html pages. 301 them to the new
+// URLs so search engines transfer existing ranking signals.
+const LEGACY_HTML_PAGES = new Set([
+  "faq", "blog", "about", "contact", "privacy", "terms",
+  "methodology", "extractor", "converter", "state",
+]);
+
+function legacyRedirectTarget(url: URL): string | null {
+  const path = url.pathname;
+
+  // /code/212 or /ar/code/212 → /212
+  const codeMatch = path.match(/^(\/ar)?\/code\/(\d{3})\/?$/);
+  if (codeMatch) return `${codeMatch[1] ?? ""}/${codeMatch[2]}`;
+
+  // /index.html → /
+  if (path === "/index.html") return "/";
+
+  // /article.html?slug=xyz → /blog/xyz (falls back to /blog)
+  if (path === "/article.html") {
+    const slug = url.searchParams.get("slug") ?? url.searchParams.get("id");
+    return slug && /^[a-z0-9-]+$/i.test(slug) ? `/blog/${slug}` : "/blog";
+  }
+
+  // /faq.html → /faq, etc.
+  const htmlMatch = path.match(/^\/([a-z-]+)\.html$/);
+  if (htmlMatch && LEGACY_HTML_PAGES.has(htmlMatch[1]!)) return `/${htmlMatch[1]}`;
+
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // ── Bot & AI protection ──────────────────────────────────────
+      const userAgent = request.headers.get("user-agent") ?? "";
+      const clientIp = getClientIp(request);
+
+      if (isAiBot(userAgent)) {
+        return botBlockedResponse();
+      }
+
+      if (!isSearchEngineBot(userAgent) && isRateLimited(clientIp)) {
+        return rateLimitedResponse();
+      }
+      // ────────────────────────────────────────────────────────────
+
+      const url = new URL(request.url);
+
+      const legacyTarget = legacyRedirectTarget(url);
+      if (legacyTarget) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: `${url.origin}${legacyTarget}`,
+            "Cache-Control": "public, max-age=86400",
+          },
+        });
+      }
+
+      // Serve IndexNow verification key directly
+      if (url.pathname === `/${INDEXNOW_KEY}.txt`) {
+        return new Response(INDEXNOW_KEY, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=86400",
+          },
+        });
+      }
+
+      // Dynamic Edge Open Graph image cards (/og/...)
+      const ogResponse = renderOgCardResponse(url.pathname);
+      if (ogResponse) {
+        return ogResponse;
+      }
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
       
-      // Cache valid HTML responses on the CDN to fix high TTFB/FCP
+      // Cache valid HTML responses on the CDN & inject security headers
       if (normalized.status === 200 && normalized.headers.get("content-type")?.includes("text/html")) {
         const headers = new Headers(normalized.headers);
         headers.set("Cache-Control", "public, max-age=300, s-maxage=86400, stale-while-revalidate=3600");
+        // Inject AI / security headers
+        for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+          headers.set(key, value);
+        }
         return new Response(normalized.body, {
           status: normalized.status,
           statusText: normalized.statusText,

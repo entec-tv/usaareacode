@@ -62,6 +62,8 @@ export const COMPANY = {
         "url": "https://usaareacodea.com",
         "logo": "https://usaareacodea.com/entec-logo.webp",
         "email": "info@entec.store",
+        // Only list profiles ENTEC actually owns. Add real X / LinkedIn / Facebook URLs here.
+        "sameAs": [],
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "customer service",
@@ -73,6 +75,24 @@ export const COMPANY = {
             "opens": "09:00",
             "closes": "17:00",
           },
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://usaareacodea.com/#website",
+        "url": "https://usaareacodea.com",
+        "name": "ENTEC USA Area Code Lookup & Phone Intelligence Hub",
+        "inLanguage": ["en-US", "ar"],
+        "publisher": {
+          "@id": "https://usaareacodea.com/#organization",
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://usaareacodea.com/?q={search_term_string}",
+          },
+          "query-input": "required name=search_term_string",
         },
       },
       {

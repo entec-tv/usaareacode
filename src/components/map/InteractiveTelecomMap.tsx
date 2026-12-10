@@ -521,48 +521,38 @@ export function InteractiveTelecomMap({
       </div>
 
       {/* Main Map Container */}
-      <div className="relative rounded-3xl overflow-hidden border border-border/80 shadow-2xl bg-slate-950">
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-border/80 shadow-2xl bg-slate-950">
         {/* Leaflet Container */}
         <div
           ref={mapContainerRef}
           className={`w-full transition-all duration-300 ${
-            isExpanded ? "h-[750px]" : "h-[500px]"
+            isExpanded ? "h-[600px] sm:h-[750px]" : "h-[380px] sm:h-[500px]"
           }`}
           style={{ zIndex: 1 }}
         />
 
         {/* Floating Top Left Telemetry Badge */}
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-cyan-500/30 text-xs text-white shadow-lg">
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+          <div className="pointer-events-auto flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900/85 backdrop-blur-md border border-cyan-500/30 text-[11px] sm:text-xs text-white shadow-lg">
             <span className="relative flex size-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full size-2 bg-cyan-500"></span>
             </span>
-            <span className="font-mono font-semibold text-cyan-400">
-              {visibleCount}
-            </span>
+            <span className="font-mono font-semibold text-cyan-400">{visibleCount}</span>
             <span className="text-slate-300">
-              {isAr ? "رمز معروض حالياً" : "Active in View"}
+              {isAr ? "في العرض" : "in view"}
             </span>
-            <span className="text-slate-500 text-[10px]">
-              ({filteredCodes.length} {isAr ? "إجمالي" : "total"})
-            </span>
-          </div>
-
-          <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-rose-500/30 text-xs text-rose-300 shadow-lg">
-            <ShieldAlert className="size-3.5 text-rose-400" />
-            <span>
-              {filteredCodes.filter((c) => c.risk).length} {isAr ? "رمز احتيالي مرصود" : "High-Risk Codes"}
+            <span className="text-slate-400 text-[10px] hidden sm:inline">
+              · {filteredCodes.filter((c) => c.risk).length} {isAr ? "عالي الخطورة" : "risk"}
             </span>
           </div>
 
           {currentZoom < 7 && !searchQuery.trim() && (
-            <div className="pointer-events-auto px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-cyan-500/25 text-[11px] text-cyan-300 flex items-center gap-1.5 shadow-lg">
-              <span>🔍</span>
+            <div className="pointer-events-auto hidden sm:flex px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-cyan-500/25 text-[11px] text-cyan-300 items-center gap-1.5 shadow-lg">
               <span>
                 {isAr
-                  ? "كبّر الخريطة على أي منطقة لعرض الأكواد تدريجياً"
-                  : "Zoom in to reveal more area codes progressively"}
+                  ? "كبّر الخريطة لعرض مزيد من الأكواد"
+                  : "Zoom in to reveal more area codes"}
               </span>
             </div>
           )}
@@ -633,50 +623,58 @@ export function InteractiveTelecomMap({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                   selectedCode.risk
                     ? "bg-rose-500/20 text-rose-400 border border-rose-500/40"
                     : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
                 }`}
               >
-                {selectedCode.risk ? "⚠️ High-Risk Scam NPA" : "✓ Verified Safe NPA"}
+                {selectedCode.risk ? (isAr ? "عالي الخطورة" : "High-Risk") : isAr ? "آمن" : "Safe"}
               </span>
 
               {onSelectCode && (
                 <button
                   onClick={() => onSelectCode(selectedCode.code)}
-                  className="px-3.5 py-1 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition cursor-pointer flex items-center gap-1.5"
                 >
-                  <span>{isAr ? "بحث في هذا الكود" : "Lookup this Code"}</span>
-                  <ExternalLink className="size-3.5" />
+                  <span>{isAr ? "عرض الكود" : "Inspect"}</span>
+                  <ExternalLink className="size-3" />
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/10 text-xs">
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-mono">Carrier Attribution</span>
-              <span className="font-semibold text-slate-200">{selectedCode.carrier}</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-mono">
+                {isAr ? "المشغل" : "Carrier"}
+              </span>
+              <span className="font-semibold text-slate-200 truncate block">{selectedCode.carrier}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-mono">Timezone</span>
-              <span className="font-semibold text-slate-200">{selectedCode.timezone}</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-mono">
+                {isAr ? "المنطقة" : "Timezone"}
+              </span>
+              <span className="font-semibold text-slate-200 truncate block">{selectedCode.timezone}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-mono">Local Time Now</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-mono">
+                {isAr ? "الوقت الآن" : "Local Time"}
+              </span>
               <span className="font-mono font-bold text-cyan-300" suppressHydrationWarning>
                 {localTime(selectedCode.timezone, now).time}
               </span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-mono">Overlays & Splits</span>
+              <span className="text-slate-400 block text-[10px] uppercase font-mono">
+                {isAr ? "متداخلة" : "Overlays"}
+              </span>
               <span className="font-semibold text-slate-200">
                 {selectedCode.overlays.length > 0
                   ? selectedCode.overlays.join(", ")
-                  : "Standalone NPA"}
+                  : "—"}
               </span>
             </div>
           </div>

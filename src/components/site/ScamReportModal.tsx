@@ -72,27 +72,27 @@ export function ScamReportModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-3xl bg-slate-900 border border-red-500/30 p-6 sm:p-8 shadow-2xl text-foreground">
+      <div className="relative w-full max-w-lg rounded-2xl sm:rounded-3xl bg-slate-900 border border-red-500/30 p-5 sm:p-7 shadow-2xl text-foreground">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           title="Close"
         >
           <X className="size-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="size-11 rounded-2xl bg-red-500/15 border border-red-500/30 grid place-items-center text-red-400 shrink-0">
-            <ShieldAlert className="size-6" />
+        <div className="flex items-center gap-3 mb-5">
+          <div className="size-10 rounded-xl bg-red-500/15 border border-red-500/30 grid place-items-center text-red-400 shrink-0">
+            <ShieldAlert className="size-5" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white font-display">
-              {isAr ? "الإبلاغ عن رقم احتيالي" : "Report Phone Scam & Robocall"}
+            <h3 className="text-lg sm:text-xl font-bold text-white font-display">
+              {isAr ? "الإبلاغ عن رقم احتيالي" : "Report Phone Scam"}
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               {isAr
-                ? "ساعد في حماية المشتركين من المكالمات المزعجة وعمليات الاحتيال"
-                : "Help protect the NANP registry from predatory fraud and spoofed numbers"}
+                ? "ساعد في حماية المشتركين من الأرقام المشبوهة."
+                : "Report spoofed numbers and robocall traps."}
             </p>
           </div>
         </div>

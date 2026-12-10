@@ -9,7 +9,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "seo:indexnow": "node scripts/indexnow-ping.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

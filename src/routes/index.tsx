@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useRef, type ChangeEvent, lazy, Suspense } from "react";
 import {
   Activity,
@@ -56,7 +56,6 @@ import {
   type AreaCode,
   type Country,
 } from "@/data/areaCodes";
-import { getAreaCodeCoordinates } from "@/data/geoCoordinates";
 import {
   detectInput,
   formatUS,
@@ -80,15 +79,23 @@ import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logSearchQuery, logEngag
 import { getClientGeoInfo, checkSearchVelocity } from "@/lib/geo";
 import { isFirebaseConfigured, trackAnalyticsEvent } from "@/lib/firebase";
 
-import { TrustBar } from "@/components/landing/TrustBar";
 import { EnterpriseEditorialSplit } from "@/components/landing/EnterpriseEditorialSplit";
-import { InvertedNumbersSection } from "@/components/landing/InvertedNumbersSection";
-import { GoogleAdBanner } from "@/components/ads/GoogleAdBanner";
-import { AreaCodeNarrativeSection } from "@/components/landing/AreaCodeNarrativeSection";
-import { getAreaNarrative, generateAndSaveNarrative } from "@/lib/ai-narrative-service";
+import { HomeSections } from "@/components/landing/HomeSections";
+import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 
 export const Route = createFileRoute("/")({
   component: IndexPage,
+  head: (ctx) => {
+    const isAr = isArabicMatchContext(ctx);
+    return buildLocaleHeadMeta({
+      title: isAr
+        ? `الاستعلام عن مفاتيح المناطق الأمريكية والكندية وساعات TCPA | ${COMPANY.name}`
+        : `USA Area Codes: Complete List & Free Area Code Lookup | ${COMPANY.name}`,
+      description: isAr
+        ? "استعلام فوري عن أكثر من 460 كود منطقة في أمريكا وكندا. التوقيت المحلي الحي، نوافذ الاتصال المسموحة TCPA، المشغلين، وكشف أرقام الاحتيال."
+        : "Every USA area code in one place: free lookup for 460+ US & Canada area codes by state and city, with live local time, TCPA calling hours, and scam area code alerts.",
+    });
+  },
 });
 
 type TabType = "lookup" | "browse" | "bulk" | "map" | "compare" | "saved";
@@ -199,9 +206,6 @@ function AreaCodeCard({
   const clock = localTime(item.timezone, now);
   const win = callingWindow(clock.hour);
   const carrier = item.carrier || carrierFor(item.code, item.country);
-  const [lat, lng] = getAreaCodeCoordinates(item);
-  const [copiedSample, setCopiedSample] = useState(false);
-  const [showTechSpecs, setShowTechSpecs] = useState(false);
 
   // Time remaining calculation
   let countdownText = "";
@@ -224,51 +228,34 @@ function AreaCodeCard({
       : `Legal TCPA window opens in ${h}h ${m}m (at 8:00 AM local)`;
   }
 
-  // 24-hour timeline position: (hour + minute / 60) / 24 * 100%
-  const currentTimelinePercent = Math.min(
-    100,
-    Math.max(0, ((clock.hour + clock.minute / 60) / 24) * 100),
-  );
-
-  const samplePhoneNumber = `+1 (${item.code}) 555-0199`;
-
-  const copySampleNumber = () => {
-    navigator.clipboard.writeText(`+1${item.code}5550199`);
-    setCopiedSample(true);
-    setTimeout(() => setCopiedSample(false), 2000);
-    logEngagementEvent({ action: "copy_phone", target: item.code });
-  };
-
-  const coordsStr = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lng).toFixed(2)}°${lng >= 0 ? "W" : "E"}`;
-
   return (
     <div
       key={`${item.code}-${item.region}`}
-      className="group rounded-3xl bg-white/80 dark:bg-slate-900/85 backdrop-blur-2xl border border-white/80 dark:border-white/10 p-4 sm:p-5 shadow-[0_12px_40px_rgba(15,23,42,0.06)] dark:shadow-2xl flex flex-col justify-between space-y-4 transition-all"
+      className="group rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-slate-900/85 backdrop-blur-2xl border border-white/80 dark:border-white/10 p-3.5 sm:p-5 shadow-[0_12px_40px_rgba(15,23,42,0.06)] dark:shadow-2xl flex flex-col space-y-3 sm:space-y-4 transition-all"
     >
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {/* Tier 1: Identity & Real-Time Clock */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex items-start justify-between gap-2.5 sm:gap-4 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             {/* NPA Monogram */}
-            <div className="flex flex-col items-center justify-center px-3.5 py-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shrink-0 shadow-xs">
-              <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="flex flex-col items-center justify-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shrink-0 shadow-xs">
+              <span className="text-[9px] sm:text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 NPA
               </span>
-              <span className="font-mono text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+              <span className="font-mono text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                 {item.code}
-              </span>
-              <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">
-                {item.country === "TF" ? "Toll-Free" : "Standard"}
               </span>
             </div>
 
             {/* Region Details & Badges */}
-            <div className="space-y-1 min-w-0">
-              <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
+            <div className="space-y-0.5 sm:space-y-1 min-w-0">
+              <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug truncate">
                 {item.regionName} • {item.region}
               </div>
-              <div className="flex items-center gap-2 flex-wrap text-xs text-slate-600 dark:text-slate-300">
+              <div
+                className="flex items-center gap-2 flex-wrap text-xs text-slate-600 dark:text-slate-300"
+                title={item.mandatory10Digit ? (isAr ? "طلب 10 أرقام إلزامي" : "10-digit dialing required") : (isAr ? "طلب 7 أو 10 أرقام" : "7/10-digit dialing")}
+              >
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   {item.country === "US" ? (
                     <>
@@ -292,16 +279,6 @@ function AreaCodeCard({
                     </>
                   )}
                 </span>
-                <span className="text-slate-400 dark:text-slate-600">•</span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  {item.mandatory10Digit
-                    ? isAr
-                      ? "طلب 10 أرقام إلزامي"
-                      : "10-Digit Dialing"
-                    : isAr
-                      ? "طلب 7 أو 10 أرقام"
-                      : "7/10-Digit"}
-                </span>
               </div>
             </div>
           </div>
@@ -312,10 +289,30 @@ function AreaCodeCard({
               <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                 {clock.time}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-end gap-1.5">
-                <span>{clock.date}</span>
-                <span className="text-slate-400 dark:text-slate-600">•</span>
-                <span className="text-primary dark:text-cyan-300 font-semibold">{item.tzLabel}</span>
+              <div className="mt-1.5 flex justify-end">
+                <span
+                  title={countdownText}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold font-sans ${win.status === "good"
+                      ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                      : win.status === "caution"
+                        ? "bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                        : "bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300"
+                    }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${win.status === "good"
+                        ? "bg-emerald-500"
+                        : win.status === "caution"
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
+                      }`}
+                  />
+                  {win.status === "good"
+                    ? isAr ? "ينفع تتصل" : "Safe to call"
+                    : win.status === "caution"
+                      ? isAr ? "اتصل بسرعة، قرب الإغلاق" : "Call soon, closing"
+                      : isAr ? "لا تتصل الآن" : "Do not call"}
+                </span>
               </div>
             </div>
 
@@ -352,77 +349,6 @@ function AreaCodeCard({
           </div>
         )}
 
-        {/* Calling Window & Timeline (Apple Frosted Style) */}
-        <div
-          className={`rounded-2xl p-3.5 sm:p-4 border transition-colors space-y-2.5 shadow-xs ${win.status === "good"
-              ? "bg-emerald-500/[0.08] dark:bg-emerald-950/20 border-emerald-500/25"
-              : win.status === "caution"
-                ? "bg-amber-500/[0.08] dark:bg-amber-950/20 border-amber-500/25"
-                : "bg-rose-500/[0.08] dark:bg-rose-950/20 border-rose-500/25"
-            }`}
-        >
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span
-                className={`size-2 rounded-full shrink-0 ${win.status === "good"
-                    ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"
-                    : win.status === "caution"
-                      ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-                      : "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]"
-                  }`}
-              />
-              <span
-                className={`font-bold text-xs uppercase tracking-wider ${win.status === "good"
-                    ? "text-emerald-800 dark:text-emerald-300"
-                    : win.status === "caution"
-                      ? "text-amber-800 dark:text-amber-300"
-                      : "text-rose-800 dark:text-rose-300"
-                  }`}
-              >
-                {win.status === "good"
-                  ? isAr
-                    ? "ساعات الاتصال مسموحة وقانونية"
-                    : "Safe to Call • TCPA Compliant"
-                  : win.status === "caution"
-                    ? isAr
-                      ? "نافذة الاتصال قاربت على الانتهاء"
-                      : "Borderline • Window Closing"
-                    : isAr
-                      ? "خارج ساعات الاتصال القانونية (ممنوع)"
-                      : "Do Not Call • Outside TCPA Hours"}
-              </span>
-            </div>
-            <span className="text-xs font-mono text-slate-600 dark:text-slate-300 font-medium">
-              {countdownText}
-            </span>
-          </div>
-
-          {/* Clean 24-Hour Visual Timeline */}
-          <div className="space-y-1">
-            <div className="relative h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/80 overflow-visible">
-              {/* Permitted Calling Window (8 AM - 9 PM) */}
-              <div
-                className="absolute top-0 bottom-0 left-[33.33%] right-[12.5%] rounded-full bg-emerald-500/30 dark:bg-emerald-500/30"
-                title="TCPA Permitted Calling Hours (8:00 AM – 9:00 PM)"
-              />
-              {/* Current Time Pin */}
-              <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
-                style={{ left: `${currentTimelinePercent}%` }}
-                title={`Current time: ${clock.time}`}
-              >
-                <span className="block size-3 rounded-full bg-white border-2 border-primary shadow-xs" />
-              </div>
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500 select-none">
-              <span>12 AM</span>
-              <span className="text-emerald-600 dark:text-emerald-500/80 font-medium">8 AM (Start)</span>
-              <span className="text-emerald-600 dark:text-emerald-500/80 font-medium">9 PM (Cutoff)</span>
-              <span>12 AM</span>
-            </div>
-          </div>
-        </div>
-
         {/* Tier 2: Essential Specifications Matrix (Apple Sunken Glass) */}
         <div className="rounded-2xl bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800/70 p-3.5 sm:p-4 space-y-3 shadow-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -430,48 +356,17 @@ function AreaCodeCard({
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px] font-medium uppercase tracking-wider">
                 <Radio className="size-3 text-primary" />
-                <span>{t("carrier")} / ILEC</span>
+                <span>{t("carrier")}</span>
               </div>
               <div className="font-semibold text-slate-900 dark:text-white text-sm truncate" title={carrier}>
                 {carrier}
               </div>
-              <div className="text-[10px] text-slate-400 dark:text-slate-500">
-                {isAr ? "المشغّل المحلي الرئيسي (Incumbent Carrier)" : "Incumbent Local Exchange"}
-              </div>
             </div>
 
-            {/* Coverage Cities */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px] font-medium uppercase tracking-wider">
-                <MapPin className="size-3 text-primary" />
-                <span>{t("city")} & Coverage</span>
-              </div>
-              <div
-                className="font-semibold text-slate-900 dark:text-slate-200 text-sm truncate"
-                title={item.cities.join(", ")}
-              >
-                {item.cities.slice(0, 3).join(", ")}
-                {item.cities.length > 3 && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-normal ml-1">
-                    +{item.cities.length - 3} more
-                  </span>
-                )}
-              </div>
-              <div className="text-[10px] text-slate-400 dark:text-slate-500">
-                {isAr ? `${item.cities.length} مراكز تغطية مسجلة` : `${item.cities.length} Registered Rate Centers`}
-              </div>
-            </div>
           </div>
 
           {/* Overlays Row */}
-          <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-800/60 flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs font-medium">
-              <Layers className="size-3 text-primary" />
-              <span>
-                {isAr ? "الأكواد التراكبية المشتركة" : "Shared Relief Overlays"} ({item.overlays?.length || 0}):
-              </span>
-            </div>
-
+          <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-800/60 flex items-center justify-end gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">
               {item.overlays && item.overlays.length > 0 ? (
                 item.overlays.map((ov) => (
@@ -485,63 +380,17 @@ function AreaCodeCard({
                   </button>
                 ))
               ) : (
-                <span className="text-xs text-slate-400 dark:text-slate-500 italic">
-                  {isAr ? "كود مستقل دون تراكبات" : "None (Single code NPA)"}
+                <span className="text-xs text-slate-400 dark:text-slate-500">
+                  {isAr ? "لا يوجد" : "None"}
                 </span>
               )}
             </div>
           </div>
         </div>
-
-        {/* Tier 3: Collapsible Advanced Telephony Specs */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setShowTechSpecs(!showTechSpecs)}
-            className="w-full flex items-center justify-between py-1.5 px-1 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-1.5 font-medium">
-              <span>{isAr ? "المواصفات الفنية المتقدمة والإحداثيات" : "Advanced Technical Specs & Coordinates"}</span>
-            </span>
-            {showTechSpecs ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-          </button>
-
-          {showTechSpecs && (
-            <div className="mt-2 p-3.5 rounded-2xl bg-white/70 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-700 dark:text-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono shadow-xs">
-              <div>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase font-medium">Coordinates</span>
-                <span className="text-slate-900 dark:text-white font-semibold">{coordsStr}</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase font-medium">IANA Timezone</span>
-                <span className="text-slate-900 dark:text-white font-semibold truncate block" title={item.timezone}>
-                  {item.timezone}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 block uppercase font-medium">Dialing Pattern</span>
-                <span className="text-slate-900 dark:text-white font-semibold">+1 {item.code} NXX-XXXX</span>
-              </div>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Action Bar: Balanced and Uncluttered */}
       <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2.5 flex-wrap">
-        <button
-          onClick={copySampleNumber}
-          className="px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-black/[0.08] dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-2 text-xs font-mono transition-all cursor-pointer shadow-xs"
-          title={`Copy sample number ${samplePhoneNumber}`}
-        >
-          {copiedSample ? (
-            <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <PhoneCall className="size-3.5 text-slate-500 dark:text-slate-400" />
-          )}
-          <span className="font-medium">{copiedSample ? (isAr ? "تم النسخ" : "Copied!") : samplePhoneNumber}</span>
-        </button>
-
         <div className="flex items-center gap-2 ml-auto">
           <button
             onClick={() => onCopyDossier(item)}
@@ -772,36 +621,6 @@ function IndexPage() {
     return lookupResult.matches[clamped] || lookupResult.matches[0];
   }, [lookupResult.matches, selectedHeroMatchIdx]);
 
-  // Fetch or on-demand synthesize AI Narrative for the active area code
-  const { data: activeNarrative, isLoading: isNarrativeLoading } = useQuery({
-    queryKey: ["areaNarrative", activeHeroMatch?.code],
-    queryFn: async () => {
-      if (!activeHeroMatch) return null;
-      // 1. Check existing narrative from Firestore / cache
-      const existing = await getAreaNarrative(activeHeroMatch.code);
-      if (existing) return existing;
-
-      // 2. If not found, generate on-demand and persist to Firestore
-      const primaryCity =
-        (activeHeroMatch.cities && activeHeroMatch.cities.length > 0 && activeHeroMatch.cities[0]) ||
-        activeHeroMatch.regionName ||
-        activeHeroMatch.region;
-
-      const generated = await generateAndSaveNarrative({
-        code: activeHeroMatch.code,
-        city: primaryCity,
-        region: activeHeroMatch.regionName || activeHeroMatch.region,
-        state: activeHeroMatch.regionName || activeHeroMatch.region,
-        country: activeHeroMatch.country || "US",
-        timezone: activeHeroMatch.tzLabel || activeHeroMatch.timezone || "Eastern Time (ET)",
-        carrier: activeHeroMatch.carrier || "",
-      });
-      return generated;
-    },
-    enabled: Boolean(activeHeroMatch?.code),
-    staleTime: 1000 * 60 * 60, // 1 hour memory caching
-  });
-
   // Scroll to search results cleanly below sticky header after layout settles
   useEffect(() => {
     if (!hasSearched || !searchQuery.trim()) return;
@@ -810,7 +629,10 @@ function IndexPage() {
     const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => {
         if (heroResultsRef.current) {
-          const headerOffset = 84; // 64px sticky header + 20px buffer
+          // Measure the real sticky header so the results card never sits under it
+          const headerEl = document.querySelector("header");
+          const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 64;
+          const headerOffset = headerHeight + 48;
           const elementPosition = heroResultsRef.current.getBoundingClientRect().top;
           const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
           window.scrollTo({
@@ -1006,8 +828,8 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
       {/* Hero Header - High-Tech Telecom Command Center */}
       <section 
-        className={`relative overflow-hidden bg-gradient-to-b from-slate-50 via-slate-100/80 to-white dark:from-[#050811] dark:via-[#080d1a] dark:to-[#04060d] text-slate-900 dark:text-slate-100 border-b border-slate-200/90 dark:border-slate-800/80 transition-all duration-300 ${
-          hasSearched && searchQuery.trim() ? "py-3 sm:py-4" : "pt-10 pb-12 sm:pt-14 sm:pb-16"
+        className={`relative overflow-hidden bg-gradient-to-b from-blue-100/70 via-sky-50/80 to-background dark:from-[#050811] dark:via-[#080d1a] dark:to-[#04060d] text-slate-900 dark:text-slate-100 border-b border-slate-200/90 dark:border-slate-800/80 transition-all duration-300 ${
+          hasSearched && searchQuery.trim() ? "py-3 sm:py-4" : "pt-7 pb-8 sm:pt-14 sm:pb-16"
         }`}
       >
         {/* Precision Micro Dot-Matrix Pattern */}
@@ -1028,21 +850,15 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
           {/* Architectural Headline (Landing View Only) */}
           {(!hasSearched || !searchQuery.trim()) && (
-            <div className="max-w-4xl mx-auto mb-6 sm:mb-8 animate-in fade-in duration-500">
-              <h1 className="font-display tracking-tight text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.14]">
+            <div className="max-w-4xl mx-auto mb-5 sm:mb-8 animate-in fade-in duration-500">
+              <h1 className="font-display tracking-tight text-xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.2]">
                 <span className="text-slate-900 dark:text-white">
-                  {isAr ? "كل مفتاح اتصال في أمريكا الشمالية، " : "Every North American Area Code, "}
+                  {isAr ? "مفاتيح مناطق أمريكا: " : "USA Area Codes: "}
                 </span>
                 <span className="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 dark:from-blue-400 dark:via-sky-300 dark:to-indigo-300">
-                  {isAr ? "مُحلل وموثق لحظياً." : "Decoded in Real Time."}
+                  {isAr ? "ابحث عن أي كود منطقة أمريكي." : "Look Up Any US Area Code."}
                 </span>
               </h1>
-
-              <p className="mt-3 sm:mt-4 max-w-2xl mx-auto text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300/85 leading-relaxed font-normal">
-                {isAr
-                  ? "استعلم عن 460+ كود، احسب النوافذ القانونية المسموحة (TCPA)، واكشف الاحتيال والرسوم الخارجية بدقة متناهية."
-                  : "Instant dossier lookup for 460+ area codes. Calculate statutory TCPA calling hours and detect offshore toll fraud instantly."}
-              </p>
             </div>
           )}
 
@@ -1067,7 +883,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                       if (e.key === "Enter") handleSearch(searchQuery);
                     }}
                     placeholder={t("search_ph")}
-                    className={`w-full bg-transparent py-3 sm:py-3.5 text-base sm:text-lg font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none ${
+                    className={`w-full bg-transparent py-2.5 sm:py-3 text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none ${
                       isAr ? "pr-11 sm:pr-12 pl-10" : "pl-11 sm:pl-12 pr-10"
                     }`}
                   />
@@ -1100,7 +916,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                   type="button"
                   onClick={() => handleSearch(searchQuery)}
                   aria-label={t("search_btn")}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-95 shrink-0 cursor-pointer ring-1 ring-inset ring-white/20"
+                  className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 lg:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-95 shrink-0 cursor-pointer ring-1 ring-inset ring-white/20"
                 >
                   <Sparkles className="size-4 text-blue-200" />
                   <span className="hidden sm:inline">{t("search_btn")}</span>
@@ -1108,64 +924,6 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
               </div>
             </div>
 
-            {/* Quick Example Searches */}
-            {(!hasSearched || !searchQuery.trim()) && (
-              <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium px-1">
-                  <Sparkles className="size-3.5 text-blue-500 dark:text-blue-400" />
-                  <span>{isAr ? "شائع للبحث:" : "Trending Searches:"}</span>
-                </span>
-                {[
-                  { code: "212", label: "212 NYC" },
-                  { code: "310", label: "310 LA" },
-                  { code: "312", label: "312 Chicago" },
-                  { code: "415", label: "415 SF" },
-                  { code: "305", label: "305 Miami" },
-                  { code: "416", label: "416 Toronto" },
-                  { code: "800", label: "800 Toll-Free", isSpecial: true },
-                  { code: "876", label: "876 Fraud Risk", isRisk: true },
-                ].map((chip) => (
-                  <button
-                    key={chip.code}
-                    type="button"
-                    onClick={() => handleSearch(chip.code)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-all duration-150 cursor-pointer active:scale-95 ${
-                      chip.isRisk
-                        ? "bg-rose-500/10 border-rose-400/30 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 hover:border-rose-400/50"
-                        : chip.isSpecial
-                        ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50"
-                        : "bg-white/80 dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20 shadow-2xs"
-                    }`}
-                  >
-                    {chip.isRisk && <span className="size-1.5 rounded-full bg-rose-500" />}
-                    {chip.isSpecial && <span className="size-1.5 rounded-full bg-emerald-500" />}
-                    <span>{chip.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Live Telemetry & Feature Trust Strip */}
-            {(!hasSearched || !searchQuery.trim()) && (
-              <div className="mt-8 sm:mt-10 pt-6 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap items-center justify-center gap-y-3 gap-x-6 sm:gap-x-9 text-xs text-slate-600 dark:text-slate-400">
-                <div className="inline-flex items-center gap-2 font-medium">
-                  <Shield className="size-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                  <span>{isAr ? "460+ مفتاح اتصال موثق (NANPA)" : "460+ Real NPAs Synced"}</span>
-                </div>
-                <div className="inline-flex items-center gap-2 font-medium">
-                  <Clock className="size-4 text-blue-500 dark:text-blue-400 shrink-0" />
-                  <span>{isAr ? "ساعات TCPA القانونية المباشرة" : "Live TCPA Compliance Clocks"}</span>
-                </div>
-                <div className="inline-flex items-center gap-2 font-medium">
-                  <AlertTriangle className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />
-                  <span>{isAr ? "كشف احتيال وتكلفة الأرقام الدولية" : "High-Risk Offshore Detection"}</span>
-                </div>
-                <div className="inline-flex items-center gap-2 font-medium">
-                  <Zap className="size-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
-                  <span>{isAr ? "استجابة فورية فائقة السرعة" : "Sub-millisecond Resolution"}</span>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -1260,22 +1018,24 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
                 {/* Results Header */}
                 <div className="flex items-center justify-between flex-wrap gap-3">
-                  <div>
-                    <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2">
-                      <Sparkles className="size-4 text-primary" />
-                      <span>{isAr ? "نتيجة البحث والتحقق المباشر" : "Instant Verification & Results"}</span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/15 text-primary">
-                        {lookupResult.matches.length} {lookupResult.matches.length === 1 ? (isAr ? "نتيجة" : "match") : (isAr ? "نتائج" : "matches")}
-                      </span>
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {isAr
-                        ? "بيانات التوقيت والولاية والمشغل ونوافذ الاتصال القانونية المعتمدة"
-                        : "Jurisdiction, TCPA safe calling windows, facility carriers and live local clocks."}
-                    </p>
-                  </div>
+                  <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+                    <Sparkles className="size-4 text-primary" />
+                    <span>{isAr ? "نتائج البحث" : "Search Results"}</span>
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                      {lookupResult.matches.length}
+                    </span>
+                  </h2>
 
                   <div className="flex items-center gap-2">
+                    {activeHeroMatch && (
+                      <Link
+                        to="/$npa"
+                        params={{ npa: activeHeroMatch.code }}
+                        className="px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary flex items-center gap-1 transition-colors"
+                      >
+                        <span>{isAr ? "صفحة الكود" : "Full Page →"}</span>
+                      </Link>
+                    )}
                     {lookupResult.matches.length > 0 && (
                       <button
                         onClick={() => {
@@ -1389,7 +1149,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-start">
                       <AreaCodeCard
                         key={`tab-card-${activeHeroMatch.code}-${activeHeroMatch.region}`}
                         item={activeHeroMatch}
@@ -1411,16 +1171,6 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                         onNavigateToRadar={() => setActiveTab("map")}
                       />
                     </div>
-
-                    {/* Regional Telecommunications Guide Section */}
-                    <AreaCodeNarrativeSection
-                      narrative={activeNarrative ?? null}
-                      isLoading={isNarrativeLoading}
-                      isAr={isAr}
-                    />
-
-                    {/* Google AdSense: Post-Search Result Banner */}
-                    <GoogleAdBanner format="horizontal" />
                   </div>
                 )}
               </div>
@@ -1428,74 +1178,73 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
               /* =========================================================================
                  COMPREHENSIVE LANDING PAGE CONTENT (EDITORIAL HIERARCHY)
               ========================================================================= */
-              <div className="space-y-12 sm:space-y-16 animate-in fade-in duration-500">
+              <div className="space-y-6 sm:space-y-10 animate-in fade-in duration-500">
                 {/* SECTION 2: HIGH-VOLUME & TRENDING AREA CODES GRID */}
                 <div>
-                  <div className="flex flex-col gap-2 mb-6">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-1">
-                      <Sparkles className="size-3.5" />
-                      <span>{isAr ? "المراكز الهاتفية الأكثر نشاطاً" : "High-Volume Telephony Hubs"}</span>
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground tracking-tight">
-                      {isAr ? "ساعات حية مباشرة للمناطق الكبرى" : "Explore Live Telecommunications Clocks"}
+                  <div className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
+                    <h2 className="text-base sm:text-xl font-display font-extrabold text-foreground tracking-tight">
+                      {isAr ? "التوقيت المحلي للمناطق الكبرى" : "Live Area Code Clocks"}
                     </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 max-w-lg leading-relaxed font-normal">
-                      {isAr
-                        ? "ساعات حية دقيقة ومطابقة قانونية لحظية لنوافذ الاتصال لكل ولاية ومقاطعة."
-                        : "Live local clocks, dominant carriers, and TCPA legality computed in real time."}
-                    </p>
+                    <button
+                      onClick={() => setShowAllClocks(!showAllClocks)}
+                      className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <span>{showAllClocks ? (isAr ? "عرض أقل" : "Show Less") : (isAr ? "عرض المزيد (8)" : "Show All (8)")}</span>
+                      {showAllClocks ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+                    </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                    {(showAllClocks ? POPULAR_NPAS : POPULAR_NPAS.slice(0, 4)).map((p) => {
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                    {(showAllClocks ? POPULAR_NPAS : POPULAR_NPAS.slice(0, 4)).map((p, i) => {
                       const item = activeAreaCodeMap[p.code]?.[0];
                       if (!item) return null;
                       const clock = localTime(item.timezone, now);
                       const win = callingWindow(clock.hour);
+                      const accentBar = ["bg-blue-500", "bg-emerald-500", "bg-amber-500", "bg-violet-500", "bg-cyan-500", "bg-rose-500", "bg-indigo-500", "bg-teal-500"][i % 8];
 
                       return (
                         <div
                           key={p.code}
-                          className="group relative rounded-3xl bg-white dark:bg-card/90 border border-slate-200/90 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 p-6 shadow-sm dark:shadow-none hover:shadow-md hover:scale-[1.02] transition-all duration-200 flex flex-col justify-between space-y-5"
+                          className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white dark:bg-card/90 border border-slate-300/70 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 p-3.5 sm:p-5 pt-4 sm:pt-6 shadow-sm dark:shadow-none hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-3 sm:space-y-4"
                         >
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2.5">
-                                <span className="font-mono text-2xl font-black text-foreground group-hover:text-primary transition-colors">
+                          <span className={`absolute inset-x-0 top-0 h-1 ${accentBar}`} />
+                          <div className="space-y-1.5 sm:space-y-2.5">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <div className="flex items-center gap-1.5 sm:gap-2">
+                                <Link
+                                  to="/$npa"
+                                  params={{ npa: p.code }}
+                                  className="font-mono text-xl sm:text-2xl font-black text-foreground group-hover:text-primary transition-colors hover:underline"
+                                >
                                   {p.code}
-                                </span>
-                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10">
+                                </Link>
+                                <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-200">
                                   {item.country}
                                 </span>
                               </div>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 font-semibold border border-slate-200/60 dark:border-white/10">
+                              <span className="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 font-semibold border border-slate-300/70 dark:border-white/10">
                                 {item.tzLabel}
                               </span>
                             </div>
 
-                            <div className="space-y-1">
-                              <h3 className="font-bold text-sm text-foreground truncate" title={isAr ? p.nameAr : p.nameEn}>
-                                {isAr ? p.nameAr : p.nameEn}
-                              </h3>
-                              <p className="text-xs text-slate-600 dark:text-slate-300 truncate" title={item.cities.join(", ")}>
-                                {item.cities.slice(0, 2).join(", ")}
-                              </p>
-                            </div>
+                            <h3 className="font-bold text-xs sm:text-sm text-foreground truncate" title={isAr ? p.nameAr : p.nameEn}>
+                              {isAr ? p.nameAr : p.nameEn}
+                            </h3>
                           </div>
 
-                          <div className="pt-3.5 border-t border-slate-100 dark:border-white/10 space-y-3.5">
+                          <div className="pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-white/10 space-y-2.5 sm:space-y-3">
                             {/* Live Time & TCPA Status */}
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-mono font-bold text-foreground">
+                            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                              <span className="font-mono font-bold text-foreground truncate">
                                 {clock.time}
                               </span>
                               <span
-                                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                                className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full shrink-0 ${
                                   item.risk
-                                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30"
+                                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                                     : win.status === "good"
-                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
-                                      : "bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30"
+                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                      : "bg-slate-500/15 text-slate-700 dark:text-slate-300"
                                 }`}
                               >
                                 <span
@@ -1509,7 +1258,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                                 />
                                 <span>
                                   {item.risk
-                                    ? (isAr ? "احتيال" : "Fraud Risk")
+                                    ? (isAr ? "احتيال" : "Risk")
                                     : win.status === "good"
                                       ? (isAr ? "مسموح" : "Safe")
                                       : (isAr ? "مغلق" : "Closed")}
@@ -1519,112 +1268,49 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
                             <button
                               onClick={() => handleSearch(p.code)}
-                              className="btn-secondary w-full text-xs py-2"
+                              className="btn-secondary w-full text-[11px] sm:text-xs py-1.5 sm:py-2"
                             >
-                              <span>{isAr ? "فحص الكود" : "Inspect Dossier"}</span>
-                              <span className="text-[11px] group-hover:translate-x-0.5 transition-transform">→</span>
+                              <span>{isAr ? "فحص" : "Inspect"}</span>
                             </button>
                           </div>
                         </div>
                       );
                     })}
                   </div>
-
-                  <div className="mt-5 flex justify-center">
-                    <button
-                      onClick={() => setShowAllClocks(!showAllClocks)}
-                      className="btn-secondary px-5 py-2.5 text-xs"
-                    >
-                      {showAllClocks ? (
-                        <>
-                          <span>{isAr ? "عرض أقل (4 مراكز رئيسية)" : "Show Less (4 Primary Hubs)"}</span>
-                          <ChevronUp className="size-3.5" />
-                        </>
-                      ) : (
-                        <>
-                          <span>{isAr ? "عرض المزيد (4 مراكز إضافية)" : "Explore 4 More Telephony Hubs"}</span>
-                          <ChevronDown className="size-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </div>
 
-                <div className="border-t border-slate-200/80 dark:border-white/10" />
-
-                {/* SECTION 3: ENTERPRISE EDITORIAL ASYMMETRIC SPLIT */}
+                {/* SECTION 3: TCPA SAFE WINDOW */}
                 <EnterpriseEditorialSplit
-                  onInspectCode={handleSearch}
                   onNavigateToConverter={() => {
                     window.location.href = "/converter";
                   }}
-                  onNavigateToBulk={() => {
-                    setActiveTab("bulk");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
                   isAr={isAr}
                 />
 
-                <div className="border-t border-slate-200/80 dark:border-white/10" />
-
-                {/* SECTION 4: INVERTED DARK EDITORIAL SECTION ("NUMBERS TELL THE STORY") */}
-                <InvertedNumbersSection
-                  onSelectCode={handleSearch}
-                  isAr={isAr}
-                />
-
-                <div className="border-t border-slate-200/80 dark:border-white/10" />
-
-                {/* SECTION 5: VISUAL OPERATIONS RADAR BANNER */}
-                <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 p-6 sm:p-8 lg:p-10 shadow-xl shadow-slate-200/40 dark:shadow-2xl dark:shadow-black/40">
-                  {/* Subtle Ambient Depth Glows */}
-                  <div className="pointer-events-none absolute -right-24 -top-24 size-80 bg-primary/10 blur-[90px] rounded-full" />
-                  <div className="pointer-events-none absolute -left-24 -bottom-24 size-80 bg-indigo-500/10 blur-[90px] rounded-full" />
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
-                    <div className="lg:col-span-7 space-y-4">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-mono font-bold text-primary shadow-xs">
-                        <Navigation className="size-3.5" />
-                        <span>{isAr ? "غرفة عمليات الاتصالات التفاعلية" : "VISUAL OPERATIONS RADAR ROOM"}</span>
-                      </div>
-
-                      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">
-                        {isAr ? "خريطة جغرافية حية لمناطق التوقيت والمفاتيح الهاتفية" : "Interactive North American Telecom & Timezone Map"}
+                {/* SECTION 4: VISUAL OPERATIONS RADAR BANNER */}
+                <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 p-4 sm:p-8 shadow-lg">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-center">
+                    <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
+                      <h2 className="text-lg sm:text-2xl lg:text-3xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        {isAr ? "خريطة مناطق التوقيت والمفاتيح الهاتفية" : "Interactive Telecom & Timezone Map"}
                       </h2>
 
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl font-normal">
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg">
                         {isAr
-                          ? "استكشف خرائط التغطية وتوزيع النطاقات الزمنية (الشرقي، المركزي، الجبلي، الهادئ، ألاسكا، وهاواي) مع تحديد مراكز الخدمة على خريطة Leaflet تفاعلية حية."
-                          : "Visualize area code density across Eastern, Central, Mountain, Pacific, Alaska and Hawaii zones with live geocoded coordinate rate centers on our operations radar."}
+                          ? "استعرض 460+ مفتاح اتصال موزعة عبر 9 نطاقات زمنية على الخريطة التفاعلية."
+                          : "Explore 460+ rate centers across 9 live timezones on an interactive map."}
                       </p>
 
-                      {/* Telecom Capability Badges */}
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 font-medium">
-                          <span className="size-1.5 rounded-full bg-emerald-400" />
-                          {isAr ? "460+ مقسم جغرافي محدد" : "460+ Geocoded Rate Centers"}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 font-medium">
-                          <span className="size-1.5 rounded-full bg-primary" />
-                          {isAr ? "9 نطاقات توقيت متزامنة" : "9 Synchronized Zones"}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 font-medium">
-                          <span className="size-1.5 rounded-full bg-amber-400" />
-                          {isAr ? "محرك خرائط تفاعلي فائق الدقة" : "Leaflet Vector Engine"}
-                        </span>
-                      </div>
-
-                      <div className="pt-3 flex items-center gap-3 flex-wrap">
+                      <div className="pt-1 flex items-center gap-2 sm:gap-3 flex-wrap">
                         <button
                           onClick={() => {
                             setActiveTab("map");
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="btn-primary"
+                          className="btn-primary text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5"
                         >
-                          <Globe2 className="size-4" />
-                          <span>{isAr ? "تشغيل الخريطة التفاعلية" : "Launch Telecom Map"}</span>
-                          <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
+                          <Globe2 className="size-3.5 sm:size-4" />
+                          <span>{isAr ? "تشغيل الخريطة" : "Launch Map"}</span>
                         </button>
 
                         <button
@@ -1632,119 +1318,31 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                             setActiveTab("browse");
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="btn-secondary"
+                          className="btn-secondary text-xs sm:text-sm px-3.5 py-2 sm:px-5 sm:py-2.5"
                         >
-                          <Layers className="size-4" />
-                          <span>{isAr ? "استعراض 460+ مفتاح" : "Browse All 460+ NPAs"}</span>
+                          <Layers className="size-3.5 sm:size-4" />
+                          <span>{isAr ? "استعراض الكل" : "Browse All 460+"}</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Rich Visual Operations Image Preview */}
                     <div className="lg:col-span-5">
                       <div
                         onClick={() => {
                           setActiveTab("map");
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className="group relative rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/15 bg-slate-950 shadow-2xl hover:border-primary/50 transition-all duration-300 cursor-pointer"
+                        className="group relative rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/15 bg-slate-950 shadow-xl hover:border-primary/50 transition-all duration-300 cursor-pointer"
                       >
-                        <div className="relative aspect-[16/10] overflow-hidden">
+                        <div className="relative aspect-[21/9] sm:aspect-[16/10] overflow-hidden">
                           <img
                             src="/images/operations-room.webp"
                             alt="Telecom Operations Center Radar"
-                            className="w-full h-full object-cover brightness-105 contrast-110 saturate-110 group-hover:scale-105 transition-all duration-700"
+                            className="w-full h-full object-cover brightness-105 contrast-110 group-hover:scale-105 transition-all duration-700"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none" />
-
-                          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/15 text-[10px] font-mono text-white font-bold">
-                            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>LIVE TELEMETRY RADAR</span>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 bg-slate-900/95 dark:bg-slate-950 border-t border-slate-200/20 dark:border-white/10 flex items-center justify-between">
-                          <div className="flex items-center gap-2.5">
-                            <div className="size-7 rounded-lg bg-primary/15 text-primary flex items-center justify-center">
-                              <Globe2 className="size-4" />
-                            </div>
-                            <div>
-                              <div className="text-xs font-bold text-white">
-                                {isAr ? "الخريطة التفاعلية المتكاملة" : "Interactive Telecom Radar"}
-                              </div>
-                              <div className="text-[10px] font-mono text-slate-400">
-                                {isAr ? "اضغط لفتح الخريطة بالكامل" : "Click to expand full map"}
-                              </div>
-                            </div>
-                          </div>
-                          <span className="px-3 py-1.5 rounded-lg bg-primary/20 text-primary group-hover:bg-primary group-hover:text-primary-foreground font-mono text-xs font-bold transition-colors flex items-center gap-1">
-                            <span>{isAr ? "فتح الخريطة" : "Open Map"}</span>
-                            <span>→</span>
-                          </span>
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* TRUST & REGULATORY AUTHORITIES BAR */}
-                <TrustBar isAr={isAr} />
-
-                {/* Google AdSense: Mid-Page Leaderboard */}
-                <GoogleAdBanner format="horizontal" className="my-8" />
-
-                {/* SECTION 5: OUTBOUND COMPLIANCE PROTOCOL (3 STEPS) */}
-                <div>
-                  <div className="text-center max-w-xl mx-auto mb-6">
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                      {isAr ? "كيف تعمل المنظومة" : "Operational Protocol"}
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground tracking-tight mt-1">
-                      {isAr ? "3 خطوات للاتصال الآمن المتوافق قانونياً" : "Three Steps to Confident, Compliant Outreach"}
-                    </h2>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="rounded-2xl bg-white dark:bg-card/60 border border-slate-200/90 dark:border-border/70 p-5 space-y-2.5 shadow-sm shadow-slate-200/50 dark:shadow-2xs">
-                      <div className="size-8 rounded-xl bg-primary/10 text-primary font-mono font-bold text-sm flex items-center justify-center border border-primary/20">
-                        01
-                      </div>
-                      <h3 className="font-bold text-sm text-foreground">
-                        {isAr ? "إدخال المفتاح أو الرقم أو القائمة" : "Input NPA, Number or Batch"}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-                        {isAr
-                          ? "أدخل كود المنطقة المكون من 3 أرقام أو رقماً هاتفياً كاملاً، أو الصق ملف بيانات العملاء في مستخرج الأرقام."
-                          : "Type any 3-digit area code, full telephone number, or drop your CRM lead list into the bulk extraction workspace."}
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl bg-white dark:bg-card/60 border border-slate-200/90 dark:border-border/70 p-5 space-y-2.5 shadow-sm shadow-slate-200/50 dark:shadow-2xs">
-                      <div className="size-8 rounded-xl bg-primary/10 text-primary font-mono font-bold text-sm flex items-center justify-center border border-primary/20">
-                        02
-                      </div>
-                      <h3 className="font-bold text-sm text-foreground">
-                        {isAr ? "فحص التوقيت والامتثال لـ TCPA" : "Verify TCPA & Fraud Score"}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-                        {isAr
-                          ? "يقوم المحرك فورياً باحتساب التوقيت المحلي الفعلي للمستلم وتأكيد ما إذا كان يقع ضمن نافذة الاتصال القانونية المسموحة."
-                          : "Our engine synchronizes with local rate-center clocks to evaluate TCPA legality (8 AM – 9 PM) and screens against Wangiri fraud."}
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl bg-white dark:bg-card/60 border border-slate-200/90 dark:border-border/70 p-5 space-y-2.5 shadow-sm shadow-slate-200/50 dark:shadow-2xs">
-                      <div className="size-8 rounded-xl bg-primary/10 text-primary font-mono font-bold text-sm flex items-center justify-center border border-primary/20">
-                        03
-                      </div>
-                      <h3 className="font-bold text-sm text-foreground">
-                        {isAr ? "الاتصال أو تصدير البيانات النظيفة" : "Execute Outreach or Export"}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-                        {isAr
-                          ? "باشر الاتصال بثقة مطلقة ودون خوف من الغرامات، أو قم بتصدير ملفات الأرقام المنسقة إلى Excel أو CSV."
-                          : "Connect with recipients knowing you're fully compliant, or download clean, standardized lead dossiers to CSV or Excel."}
-                      </p>
                     </div>
                   </div>
                 </div>
@@ -1861,7 +1459,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             </div>
 
             {/* Filter Controls Bar */}
-            <div className="glass-panel p-4 rounded-2xl flex flex-wrap items-center gap-3">
+            <div className="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center gap-2.5 sm:gap-3">
               {/* Search Inside Table */}
               <div className="relative flex-1 min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -1872,13 +1470,13 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                     setBrowseQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder={isAr ? "فلترة حسب المفتاح، الولاية، أو المدينة أو المشغل..." : "Filter by NPA, state, city, or carrier..."}
+                  placeholder={isAr ? "ابحث بالكود، الولاية، أو المدينة..." : "Filter by NPA, state, or city..."}
                   className="w-full bg-card/60 pl-9 pr-3 py-2 text-xs rounded-xl border border-border/70 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
 
               {/* Country Filter */}
-              <div className="flex items-center gap-1 bg-card/60 p-1 rounded-xl border border-border/70 text-xs">
+              <div className="flex flex-wrap items-center gap-1 bg-card/60 p-1 rounded-xl border border-border/70 text-xs">
                 {(["ALL", "US", "CA", "CARIB", "TF"] as const).map((c) => (
                   <button
                     key={c}
@@ -1903,7 +1501,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                   setTzFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-card/60 px-3 py-2 text-xs rounded-xl border border-border/70 text-foreground focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto bg-card/60 px-3 py-2 text-xs rounded-xl border border-border/70 text-foreground focus:outline-none cursor-pointer"
               >
                 {TIMEZONES_LIST.map((tz) => (
                   <option key={tz.id} value={tz.id}>
@@ -1919,12 +1517,12 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                   setCallStatusFilter(e.target.value as any);
                   setCurrentPage(1);
                 }}
-                className="bg-card/60 px-3 py-2 text-xs rounded-xl border border-border/70 text-foreground focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto bg-card/60 px-3 py-2 text-xs rounded-xl border border-border/70 text-foreground focus:outline-none cursor-pointer"
               >
                 <option value="ALL">TCPA: All Hours</option>
-                <option value="good">🟢 Safe to Call Now (9am–8pm)</option>
-                <option value="caution">🟡 Borderline Window (8am/8pm)</option>
-                <option value="blocked">🔴 Outside Permitted Hours</option>
+                <option value="good">🟢 Safe Now (9am–8pm)</option>
+                <option value="caution">🟡 Borderline (8am/8pm)</option>
+                <option value="blocked">🔴 Off Hours</option>
               </select>
             </div>
 
@@ -2068,12 +1666,13 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                             {carrier}
                           </td>
                           <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <button
-                              onClick={() => handleSearch(a.code)}
-                              className="px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-[11px] font-semibold cursor-pointer"
+                            <Link
+                              to="/$npa"
+                              params={{ npa: a.code }}
+                              className="inline-block px-2.5 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-[11px] font-semibold"
                             >
                               Inspect
-                            </button>
+                            </Link>
                           </td>
                         </tr>
                       );
@@ -2134,23 +1733,20 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             TAB 4: TIMEZONE MAP & REGIONAL LIVE CLOCKS
         ========================================================================= */}
         {activeTab === "map" && (
-          <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-xl font-bold text-foreground">
-                  {isAr ? "غرفة عمليات وخرائط المناطق الزمنية في أمريكا الشمالية" : "North American Telecom Coverage & Timezone Operations Room"}
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {isAr
-                    ? "خرائط توزيع مفاتيح الاتصال المعتمدة ومزامنة مباشرة على مدار الثانية لكل منطقة زمنية لتحديد قانونية الاتصال بموجب تشريعات FCC و TCPA."
-                    : "High-resolution telecom coverage maps and live second-by-second synchronization across all 12 North American zones."}
-                </p>
-              </div>
-
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
+                {isAr ? "خريطة الاتصالات والمناطق الزمنية" : "Telecom Coverage & Timezone Map"}
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {isAr
+                  ? "توزيع الأكواد وحالة الاتصال المسموح حسب المناطق الزمنية."
+                  : "Live area code boundaries and TCPA status across North American zones."}
+              </p>
             </div>
 
             {/* Real Interactive Telecom Coverage Map Engine */}
-            <Suspense fallback={<div className="h-[500px] w-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-[2rem]"><div className="animate-pulse text-slate-400">Loading Map...</div></div>}>
+            <Suspense fallback={<div className="h-[380px] sm:h-[500px] w-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-2xl"><div className="animate-pulse text-slate-400">Loading Map...</div></div>}>
 <InteractiveTelecomMap
               initialRegion={activeMap === "ca" ? "ca" : "us"}
               onSelectCode={(code) => {
@@ -2164,7 +1760,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             </Suspense>
 
             {/* Timezone Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {TIMEZONES_LIST.filter((tz) => tz.id !== "ALL").map((tz) => {
                 const clock = localTime(tz.id, now);
                 const win = callingWindow(clock.hour);
@@ -2173,70 +1769,60 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                 return (
                   <div
                     key={tz.id}
-                    className="glass-panel p-5 rounded-2xl border border-border/70 flex flex-col justify-between hover-lift"
+                    className="glass-panel p-4 rounded-2xl border border-border/70 flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-start justify-between">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-lg font-bold text-foreground">
+                          <h3 className="font-display text-base font-bold text-foreground">
                             {tz.label}
                           </h3>
-                          <span className="text-xs text-muted-foreground font-mono">
-                            {tz.id} • {clock.offset}
+                          <span className="text-[11px] text-muted-foreground font-mono">
+                            {clock.offset}
                           </span>
                         </div>
 
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${win.status === "good"
-                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${win.status === "good"
+                              ? "bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30"
                               : win.status === "caution"
-                                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                                : "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                                ? "bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/30"
+                                : "bg-rose-500/20 text-rose-500 dark:text-rose-400 border border-rose-500/30"
                             }`}
                         >
                           {win.label}
                         </span>
                       </div>
 
-                      {/* Large Digital Clock */}
-                      <div className="mt-4 p-4 rounded-xl bg-card/80 border border-border/60 text-center">
-                        <div className="font-mono text-3xl font-black text-foreground tracking-tight" suppressHydrationWarning>
+                      {/* Digital Clock */}
+                      <div className="mt-3 p-3 rounded-xl bg-card/80 border border-border/60 text-center">
+                        <div className="font-mono text-2xl font-black text-foreground tracking-tight" suppressHydrationWarning>
                           {clock.time}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-1" suppressHydrationWarning>
+                        <div className="text-[11px] text-muted-foreground mt-0.5" suppressHydrationWarning>
                           {clock.date}
                         </div>
                       </div>
 
-                      {/* Info & Cities */}
-                      <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
-                        <div>
-                          <span className="font-semibold text-foreground">Hub Cities: </span>
-                          <span>{tz.sampleCity}</span>
-                        </div>
-                        <div>
-                          <span className="font-semibold text-foreground">Active NPAs: </span>
-                          <span>{codesInTz.length} codes registered</span>
-                        </div>
+                      {/* Info */}
+                      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                        <span className="truncate">{tz.sampleCity}</span>
+                        <span className="font-mono shrink-0">{codesInTz.length} NPAs</span>
                       </div>
                     </div>
 
                     {/* Area Code Samples */}
-                    <div className="mt-5 pt-3 border-t border-border/60">
-                      <span className="text-[11px] font-semibold text-muted-foreground block mb-2">
-                        Sample Area Codes:
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {codesInTz.slice(0, 8).map((a) => (
-                          <button
-                            key={a.code}
-                            onClick={() => handleSearch(a.code)}
-                            className="px-2 py-0.5 rounded text-[11px] font-mono bg-card hover:bg-primary/20 hover:text-primary transition-colors border border-border/60 cursor-pointer"
-                          >
-                            {a.code}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="mt-3 pt-2.5 border-t border-border/60 flex flex-wrap gap-1">
+                      {codesInTz.slice(0, 6).map((a) => (
+                        <Link
+                          key={a.code}
+                          to="/$npa"
+                          params={{ npa: a.code }}
+                          className="px-2 py-0.5 rounded text-[11px] font-mono bg-card hover:bg-primary/20 hover:text-primary transition-colors border border-border/60"
+                        >
+                          {a.code}
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 );
@@ -2249,27 +1835,26 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             TAB 5: COMPARE AREA CODES
         ========================================================================= */}
         {activeTab === "compare" && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground">
-                {isAr ? "مقارنة مفاتيح المناطق جنباً إلى جنب" : "Side-by-Side Area Code Comparison Engine"}
+              <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
+                {isAr ? "مقارنة مفاتيح المناطق" : "Compare Area Codes"}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isAr
-                  ? "مقارنة الفارق الزمني الحقيقي، والمشغل المعتمد، ونوافذ الاتصال المتداخلة، والتغطية الجغرافية وشبكات التراكب بين أي رمزين."
-                  : "Benchmark time offsets, mutual TCPA legal calling overlap, carrier topology, and relief overlays between any two NPAs."}
+                  ? "قارن التوقيت والمشغل ونوافذ TCPA بين أي كودين."
+                  : "Compare live clocks, carriers, overlays, and TCPA hours."}
               </p>
             </div>
 
             {/* Preset Quick Comparisons */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-muted-foreground">Popular Comparisons:</span>
+            <div className="flex items-center gap-1.5 flex-wrap">
               {[
-                { a: "212", b: "310", label: "212 (NY) vs 310 (LA)" },
-                { a: "305", b: "312", label: "305 (Miami) vs 312 (Chicago)" },
-                { a: "416", b: "604", label: "416 (Toronto) vs 604 (Vancouver)" },
-                { a: "800", b: "223", label: "800 (Toll-Free) vs 223 (PA)" },
-                { a: "876", b: "212", label: "876 (Jamaica Scam) vs 212 (US)" },
+                { a: "212", b: "310", label: "212 vs 310" },
+                { a: "305", b: "312", label: "305 vs 312" },
+                { a: "416", b: "604", label: "416 vs 604" },
+                { a: "800", b: "223", label: "800 vs 223" },
+                { a: "876", b: "212", label: "876 vs 212" },
               ].map((p) => (
                 <button
                   key={p.label}
@@ -2277,7 +1862,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                     setCompareCodeA(p.a);
                     setCompareCodeB(p.b);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-card hover:bg-primary/20 hover:text-primary border border-border text-xs font-medium transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-card hover:bg-primary/20 hover:text-primary border border-border text-xs font-mono font-medium transition-colors cursor-pointer"
                 >
                   {p.label}
                 </button>
@@ -2285,15 +1870,15 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             </div>
 
             {/* Selector Bar */}
-            <div className="glass-panel p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-3">
+            <div className="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-3">
               <div className="flex-1 w-full">
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">
-                  Area Code #1
+                <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                  {isAr ? "الكود الأول" : "Code #1"}
                 </label>
                 <select
                   value={compareCodeA}
                   onChange={(e) => setCompareCodeA(e.target.value)}
-                  className="w-full bg-card px-3 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground focus:outline-none cursor-pointer"
+                  className="w-full bg-card px-3 py-2 rounded-xl border border-border text-xs sm:text-sm font-semibold text-foreground focus:outline-none cursor-pointer"
                 >
                   {AREA_CODES.map((a) => (
                     <option key={`a-${a.code}-${a.region}`} value={a.code}>
@@ -2305,20 +1890,20 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
               <button
                 onClick={handleSwapCompare}
-                className="p-3 mt-4 sm:mt-5 rounded-xl bg-card hover:bg-primary hover:text-primary-foreground border border-border transition-colors cursor-pointer"
+                className="p-2.5 sm:mt-4 rounded-xl bg-card hover:bg-primary hover:text-primary-foreground border border-border transition-colors cursor-pointer shrink-0"
                 title="Swap area codes"
               >
                 <ArrowRightLeft className="size-4" />
               </button>
 
               <div className="flex-1 w-full">
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">
-                  Area Code #2
+                <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                  {isAr ? "الكود الثاني" : "Code #2"}
                 </label>
                 <select
                   value={compareCodeB}
                   onChange={(e) => setCompareCodeB(e.target.value)}
-                  className="w-full bg-card px-3 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground focus:outline-none cursor-pointer"
+                  className="w-full bg-card px-3 py-2 rounded-xl border border-border text-xs sm:text-sm font-semibold text-foreground focus:outline-none cursor-pointer"
                 >
                   {AREA_CODES.map((a) => (
                     <option key={`b-${a.code}-${a.region}`} value={a.code}>
@@ -2361,7 +1946,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
             {/* Comparison Cards Side-by-Side */}
             {codeAData && codeBData && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 {[codeAData, codeBData].map((item, idx) => {
                   const clock = localTime(item.timezone, now);
                   const win = callingWindow(clock.hour);
@@ -2370,86 +1955,88 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                   return (
                     <div
                       key={item.code}
-                      className="glass-panel p-6 rounded-2xl border border-border/80 flex flex-col justify-between"
+                      className="glass-panel p-4 sm:p-5 rounded-2xl border border-border/80 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="flex items-center justify-between mb-4">
-                          <span className="font-display text-4xl font-black text-primary">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-display text-3xl sm:text-4xl font-black text-primary">
                             {item.code}
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-card border border-border text-muted-foreground">
-                            Candidate #{idx + 1}
+                          <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-card border border-border text-muted-foreground">
+                            #{idx + 1} · {item.region}
                           </span>
                         </div>
 
-                        <div className="space-y-4 text-xs">
-                          <div className="p-3 rounded-xl bg-card/60 border border-border/60">
-                            <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">
-                              Live Local Clock & TCPA Status
-                            </span>
-                            <div className="mt-1 font-mono text-2xl font-bold text-foreground" suppressHydrationWarning>
-                              {clock.time}
+                        <div className="space-y-2.5 text-xs">
+                          <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">
+                                {isAr ? "الوقت الآن" : "Local Time"}
+                              </span>
+                              <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-foreground" suppressHydrationWarning>
+                                {clock.time}
+                              </div>
                             </div>
-                            <div className="mt-1 flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 text-right">
                               <span
-                                className={`size-2 rounded-full ${win.status === "good" ? "bg-emerald-400" : win.status === "caution" ? "bg-amber-400" : "bg-rose-500"
-                                  }`}
+                                className={`size-2 rounded-full ${win.status === "good" ? "bg-emerald-400" : win.status === "caution" ? "bg-amber-400" : "bg-rose-500"}`}
                               />
                               <span className="font-semibold text-foreground">{win.label}</span>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="p-3 rounded-xl bg-card/40 border border-border/40">
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="p-2.5 rounded-xl bg-card/40 border border-border/40">
                               <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                                Region
+                                {isAr ? "الولاية / الإقليم" : "Region"}
                               </span>
-                              <span className="font-bold text-foreground text-sm">
-                                {item.regionName} ({item.region})
+                              <span className="font-bold text-foreground truncate block">
+                                {item.regionName}
                               </span>
                             </div>
-                            <div className="p-3 rounded-xl bg-card/40 border border-border/40">
+                            <div className="p-2.5 rounded-xl bg-card/40 border border-border/40">
                               <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                                Timezone
+                                {isAr ? "التوقيت" : "Timezone"}
                               </span>
-                              <span className="font-bold text-foreground text-sm">
+                              <span className="font-bold text-foreground truncate block">
                                 {item.tzLabel}
                               </span>
                             </div>
                           </div>
 
-                          <div className="p-3 rounded-xl bg-card/40 border border-border/40">
-                            <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                              Dominant Facilities Carrier
+                          <div className="p-2.5 rounded-xl bg-card/40 border border-border/40 flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground text-[10px] font-semibold uppercase shrink-0">
+                              {isAr ? "المشغل" : "Carrier"}
                             </span>
-                            <span className="font-mono text-foreground text-xs">{carrier}</span>
+                            <span className="font-mono text-foreground truncate">{carrier}</span>
                           </div>
 
-                          <div className="p-3 rounded-xl bg-card/40 border border-border/40">
-                            <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                              Active Overlays
+                          <div className="p-2.5 rounded-xl bg-card/40 border border-border/40 flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground text-[10px] font-semibold uppercase shrink-0">
+                              {isAr ? "التداخلات" : "Overlays"}
                             </span>
-                            <span className="text-foreground text-xs font-mono">
-                              {item.overlays.length > 0 ? item.overlays.join(", ") : "None (Single NPA Region)"}
+                            <span className="text-foreground font-mono truncate">
+                              {item.overlays.length > 0 ? item.overlays.join(", ") : "—"}
                             </span>
                           </div>
 
-                          <div className="p-3 rounded-xl bg-card/40 border border-border/40">
-                            <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                              Major Coverage Cities
+                          <div className="p-2.5 rounded-xl bg-card/40 border border-border/40">
+                            <span className="text-muted-foreground block text-[10px] font-semibold uppercase mb-0.5">
+                              {isAr ? "المدن" : "Cities"}
                             </span>
-                            <span className="text-foreground text-xs">{item.cities.join(", ")}</span>
+                            <span className="text-foreground line-clamp-2">{item.cities.join(", ")}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-6 pt-4 border-t border-border/60">
-                        <button
-                          onClick={() => handleSearch(item.code)}
-                          className="w-full py-2.5 rounded-xl bg-card hover:bg-primary hover:text-primary-foreground border border-border text-xs font-semibold transition-all cursor-pointer"
+                      <div className="mt-4 pt-3 border-t border-border/60">
+                        <Link
+                          to="/$npa"
+                          params={{ npa: item.code }}
+                          className="w-full py-2 rounded-xl bg-card hover:bg-primary hover:text-primary-foreground border border-border text-xs font-semibold transition-all flex items-center justify-center"
                         >
-                          View Full Telecom Intelligence
-                        </button>
+                          {isAr ? `فتح كود ${item.code}` : `Inspect ${item.code}`}
+                        </Link>
                       </div>
                     </div>
                   );
@@ -2464,15 +2051,13 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             TAB 6: FAVORITES & RECENTS
         ========================================================================= */}
         {activeTab === "saved" && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground">
-                {isAr ? "المفاتيح المفضلة وسجل البحث" : "Saved Favorites & Search History"}
+              <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
+                {isAr ? "المفضلة وسجل البحث" : "Saved & Recent Codes"}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {isAr
-                  ? "وصول سريع للأرقام والمفاتيح التي تهمك محفوظة في متصفحك."
-                  : "Quick access to your pinned area codes and recently analyzed telecommunications queries."}
+                {isAr ? "وصول سريع للأكواد المحفوظة في متصفحك." : "Quick access to pinned and recent area codes."}
               </p>
             </div>
 
@@ -2487,10 +2072,10 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
               </div>
 
               {favorites.length === 0 ? (
-                <div className="glass-panel p-8 text-center rounded-xl text-xs text-muted-foreground">
+                <div className="glass-panel p-5 sm:p-6 text-center rounded-xl text-xs text-muted-foreground">
                   {isAr
-                    ? "لم تقم بتفضيل أي مفتاح حتى الآن. انقر على أيقونة النجمة بجانب أي مفتاح لإضافته هنا."
-                    : "No favorite area codes saved yet. Click the star icon on any card to pin it here."}
+                    ? "لا توجد أكواد مفضلة بعد. اضغط على أيقونة النجمة لحفظ أي كود."
+                    : "No saved favorites yet. Click the star icon on any code to pin it."}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2576,10 +2161,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
           </div>
         )}
 
-        {/* Google AdSense: Pre-Footer Banner */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <GoogleAdBanner format="auto" className="my-8" />
-        </div>
+        <HomeSections isAr={isAr} />
       </main>
 
       <Footer />

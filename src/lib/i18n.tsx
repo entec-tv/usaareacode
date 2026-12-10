@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { isArabicPathname, toLocaleHref } from "./seo-meta";
 
 export type Lang = "en" | "ar";
 
@@ -11,6 +13,7 @@ const D: Dict = {
     ar: "منصة البحث عن مفاتيح المناطق الأمريكية وذكاء الأرقام",
   },
   nav_home: { en: "Home", ar: "الرئيسية" },
+  nav_states: { en: "States Directory", ar: "دليل الولايات" },
   nav_about: { en: "About", ar: "من نحن" },
   nav_methodology: { en: "Methodology", ar: "المنهجية" },
   nav_faq: { en: "FAQ", ar: "الأسئلة" },
@@ -87,21 +90,24 @@ const I18nContext = createContext<Ctx>({
 });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
-
-  useEffect(() => {
-    const stored = localStorage.getItem("entec:lang") as Lang | null;
-    if (stored === "ar" || stored === "en") setLang(stored);
-  }, []);
+  const router = useRouter();
+  const publicHref = useRouterState({
+    select: (s) => s.location.publicHref || s.location.href || "/",
+  });
+  const lang: Lang = isArabicPathname(publicHref) ? "ar" : "en";
 
   useEffect(() => {
     const dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("dir", dir);
     document.documentElement.setAttribute("lang", lang);
-    localStorage.setItem("entec:lang", lang);
   }, [lang]);
 
-  const toggle = useCallback(() => setLang((l) => (l === "en" ? "ar" : "en")), []);
+  const toggle = useCallback(() => {
+    const nextLang: Lang = lang === "en" ? "ar" : "en";
+    const targetHref = toLocaleHref(publicHref, nextLang);
+    void router.navigate({ href: targetHref }).then(() => router.invalidate());
+  }, [lang, publicHref, router]);
+
   const t = useCallback((k: string) => D[k]?.[lang] ?? D[k]?.en ?? k, [lang]);
 
   const value = useMemo(

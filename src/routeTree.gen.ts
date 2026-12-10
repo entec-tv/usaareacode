@@ -12,13 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NpaRouteImport } from './routes/$npa'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConverterRouteImport } from './routes/converter'
+import { Route as ExtractorRouteImport } from './routes/extractor'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as StateIndexRouteImport } from './routes/state/index'
+import { Route as StateStateRouteImport } from './routes/state/$state'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,11 +39,6 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -48,6 +47,11 @@ const ContactRoute = ContactRouteImport.update({
 const ConverterRoute = ConverterRouteImport.update({
   id: '/converter',
   path: '/converter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtractorRoute = ExtractorRouteImport.update({
+  id: '/extractor',
+  path: '/extractor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -70,43 +74,75 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StateIndexRoute = StateIndexRouteImport.update({
+  id: '/state/',
+  path: '/state/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StateStateRoute = StateStateRouteImport.update({
+  id: '/state/$state',
+  path: '/state/$state',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/state/$state': typeof StateStateRoute
+  '/blog/': typeof BlogIndexRoute
+  '/state/': typeof StateIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/state/$state': typeof StateStateRoute
+  '/blog': typeof BlogIndexRoute
+  '/state': typeof StateIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/state/$state': typeof StateStateRoute
+  '/blog/': typeof BlogIndexRoute
+  '/state/': typeof StateIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,50 +150,66 @@ export interface FileRouteTypes {
     | '/'
     | '/$npa'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/converter'
+    | '/extractor'
     | '/faq'
     | '/methodology'
     | '/privacy'
     | '/terms'
+    | '/blog/$slug'
+    | '/state/$state'
+    | '/blog/'
+    | '/state/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$npa'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/converter'
+    | '/extractor'
     | '/faq'
     | '/methodology'
     | '/privacy'
     | '/terms'
+    | '/blog/$slug'
+    | '/state/$state'
+    | '/blog'
+    | '/state'
   id:
     | '__root__'
     | '/'
     | '/$npa'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/converter'
+    | '/extractor'
     | '/faq'
     | '/methodology'
     | '/privacy'
     | '/terms'
+    | '/blog/$slug'
+    | '/state/$state'
+    | '/blog/'
+    | '/state/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NpaRoute: typeof NpaRoute
   AboutRoute: typeof AboutRoute
-  BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   ConverterRoute: typeof ConverterRoute
+  ExtractorRoute: typeof ExtractorRoute
   FaqRoute: typeof FaqRoute
   MethodologyRoute: typeof MethodologyRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  StateStateRoute: typeof StateStateRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  StateIndexRoute: typeof StateIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,13 +235,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -202,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/converter'
       fullPath: '/converter'
       preLoaderRoute: typeof ConverterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extractor': {
+      id: '/extractor'
+      path: '/extractor'
+      fullPath: '/extractor'
+      preLoaderRoute: typeof ExtractorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -232,6 +284,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/state/': {
+      id: '/state/'
+      path: '/state'
+      fullPath: '/state/'
+      preLoaderRoute: typeof StateIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/state/$state': {
+      id: '/state/$state'
+      path: '/state/$state'
+      fullPath: '/state/$state'
+      preLoaderRoute: typeof StateStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -239,13 +319,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NpaRoute: NpaRoute,
   AboutRoute: AboutRoute,
-  BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   ConverterRoute: ConverterRoute,
+  ExtractorRoute: ExtractorRoute,
   FaqRoute: FaqRoute,
   MethodologyRoute: MethodologyRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  StateStateRoute: StateStateRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  StateIndexRoute: StateIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
