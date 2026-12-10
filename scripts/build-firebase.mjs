@@ -48,4 +48,6 @@ export const ssr = onRequest(
 );
 `,
 );
+// firebase deploy loads the function locally to read its definition, so deps must be installed.
+execSync("npm install --omit=dev --no-audit --no-fund", { cwd: fn, stdio: "inherit" });
 console.log(`Prepared ${fn}`);

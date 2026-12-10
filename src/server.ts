@@ -117,7 +117,7 @@ export default {
         return new Response(null, {
           status: 301,
           headers: {
-            Location: `${url.origin}${legacyTarget}`,
+            Location: legacyTarget, // relative: behind Firebase Hosting url.origin is http
             "Cache-Control": "public, max-age=86400",
           },
         });
