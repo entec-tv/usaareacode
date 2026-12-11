@@ -120,6 +120,13 @@ const COMPANY_LINKS = [
     icon: HelpCircle,
   },
   {
+    to: "/who-called-me",
+    key: "nav_who_called",
+    descEn: "Look up & report unknown callers",
+    descAr: "ابحث عن رقم مجهول وأبلغ عنه",
+    icon: PhoneCall,
+  },
+  {
     to: "/guides",
     key: "nav_guides",
     descEn: "Unknown callers, scam codes & dialing help",

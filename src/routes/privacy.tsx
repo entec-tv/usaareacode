@@ -88,6 +88,12 @@ function PrivacyPage() {
                   : "what you type yourself (name, email and message, or the report details) plus approximate country and city, so we can reply or review the report."}
               </li>
               <li>
+                <strong className="text-foreground">{isAr ? "بلاغات «مين كلمني»: " : "“Who Called Me” reports: "}</strong>
+                {isAr
+                  ? "نحفظ الرقم الذي أبلغت عنه ونوع المكالمة وتعليقك (بعد حذف الأسماء والبريد والروابط والأرقام الأخرى منه تلقائياً) وتاريخ البلاغ، ونعرضها للعامة في صفحة الرقم. لمنع الإساءة نحفظ بصمة مشفرة غير قابلة للعكس (hash) من عنوان IP، لا العنوان نفسه. طلبات الإزالة تُحفظ مع السبب والبريد الذي تختار كتابته، ولا تُعرض للعامة."
+                  : "we store the number you report, the call type, your comment (after names, emails, links and other numbers are removed automatically) and the date, and show them publicly on that number's page. To prevent abuse we keep a one-way hash of your IP address, not the address itself. Removal requests are stored with the reason and any email you choose to give, and are never shown publicly."}
+              </li>
+              <li>
                 <strong className="text-foreground">{isAr ? "الفحص المجمّع: " : "Bulk extractor: "}</strong>
                 {isAr
                   ? "قوائم الأرقام التي تلصقها تُعالج داخل متصفحك ولا تُرسل إلى خوادمنا ولا تُحفظ لدينا."

@@ -19,6 +19,7 @@ const D: Dict = {
   nav_faq: { en: "FAQ", ar: "الأسئلة" },
   nav_blog: { en: "Blog", ar: "المدونة" },
   nav_guides: { en: "Guides", ar: "الأدلة" },
+  nav_who_called: { en: "Who Called Me?", ar: "مين كلمني؟" },
   nav_contact: { en: "Contact", ar: "اتصل بنا" },
   nav_analytics: { en: "Analytics", ar: "التحليلات" },
   nav_privacy: { en: "Privacy", ar: "الخصوصية" },

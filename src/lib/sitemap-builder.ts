@@ -9,7 +9,7 @@ const BASE_URL = "https://usaareacodea.com";
 const REGISTRY_SNAPSHOT_DATE = "2026-11-29";
 const LEGAL_EFFECTIVE_DATE = "2026-01-01";
 
-interface SitemapEntry {
+export interface SitemapEntry {
   enPath: string;
   arPath: string;
   lastmod: string;
@@ -52,7 +52,7 @@ function buildUrlXml(
   );
 }
 
-function renderUrlset(entries: SitemapEntry[]): string {
+export function renderUrlset(entries: SitemapEntry[]): string {
   const urls: string[] = [];
   for (const entry of entries) {
     urls.push(
@@ -165,6 +165,14 @@ export function writeSplitSitemaps(outDir: string): {
       arPath: "/ar/guides",
       lastmod: LATEST_GUIDE_DATE,
       changefreq: "weekly",
+      priorityEn: "0.9",
+      priorityAr: "0.8",
+    },
+    {
+      enPath: "/who-called-me",
+      arPath: "/ar/who-called-me",
+      lastmod: new Date().toISOString().slice(0, 10),
+      changefreq: "daily",
       priorityEn: "0.9",
       priorityAr: "0.8",
     },
@@ -319,9 +327,12 @@ export function writeSplitSitemaps(outDir: string): {
     fs.writeFileSync(path.join(outDir, out.file), out.content, "utf8");
   }
 
-  const indexXml = renderSitemapIndex(
-    outputs.map((o) => ({ file: o.file, lastmod: o.lastmod })),
-  );
+  // sitemap-numbers.xml is served live by src/server.ts from Firestore
+  // (only numbers with enough approved reports are listed).
+  const indexXml = renderSitemapIndex([
+    ...outputs.map((o) => ({ file: o.file, lastmod: o.lastmod })),
+    { file: "sitemap-numbers.xml", lastmod: new Date().toISOString().slice(0, 10) },
+  ]);
   fs.writeFileSync(path.join(outDir, "sitemap.xml"), indexXml, "utf8");
 
   return {

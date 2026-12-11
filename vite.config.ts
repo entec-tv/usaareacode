@@ -32,7 +32,13 @@ function entecSplitSitemapPlugin(): Plugin {
   };
 }
 
+// Node builds (Firebase Cloud Function): keep firebase-admin out of the bundle.
+// Bundled, @google-cloud/firestore breaks at runtime (createContextKey error);
+// traced, it is loaded from node_modules as published.
+const isNodeBuild = (process.env["NITRO_PRESET"] ?? "").startsWith("node");
+
 export default defineConfig({
+  ...(isNodeBuild ? { nitro: { traceDeps: ["firebase-admin*", "@google-cloud/firestore*"] } as never } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Browsers (the public Firebase web SDK) may only:
+//  - read the public reference data, and
+//  - add new log / report / contact documents (never read them back).
+// Everything else, including every "who called me" collection (wcm*), is
+// closed here and handled only by the SSR Cloud Function (firebase-admin).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function d() { return request.resource.data; }
+    function optStr(k, max) { return !(k in d()) || (d()[k] is string && d()[k].size() <= max); }
+    function reqStr(k, max) { return (k in d()) && d()[k] is string && d()[k].size() <= max; }
+
+    // ── Public reference data (read-only) ──
+    match /areaCodes/{id} { allow read: if true; }
+    match /articles/{id} { allow read: if true; }
+    match /faqs/{id} { allow read: if true; }
+    match /settings/{id} { allow read: if true; }
+    match /areaCodeNarratives/{id} { allow read: if true; }
+
+    // ── Write-only inboxes ──
+    match /scamReports/{id} {
+      allow create: if d().keys().hasOnly(['phoneNumber', 'areaCode', 'callerType', 'description', 'riskLevel',
+                                           'reportedName', 'country', 'city', 'status', 'createdAt'])
+        && reqStr('phoneNumber', 30) && optStr('areaCode', 10) && optStr('callerType', 50)
+        && optStr('description', 1000) && optStr('riskLevel', 10) && optStr('reportedName', 100)
+        && optStr('country', 60) && optStr('city', 60) && d().status == 'pending' && reqStr('createdAt', 40);
+    }
+
+    match /contactMessages/{id} {
+      allow create: if d().keys().hasOnly(['name', 'email', 'subject', 'message', 'country', 'city',
+                                           'userLanguage', 'status', 'createdAt'])
+        && optStr('name', 100) && reqStr('email', 120) && optStr('subject', 150) && reqStr('message', 2500)
+        && optStr('country', 60) && optStr('city', 60) && optStr('userLanguage', 10)
+        && d().status == 'unread' && reqStr('createdAt', 40);
+    }
+
+    match /searchLogs/{id} {
+      allow create: if d().keys().hasOnly(['query', 'resultsCount', 'found', 'source', 'userLanguage', 'timezone',
+                                           'country', 'city', 'flaggedSuspicious', 'createdAt'])
+        && reqStr('query', 64) && optStr('source', 20) && optStr('userLanguage', 10) && optStr('timezone', 50)
+        && optStr('country', 60) && optStr('city', 60) && reqStr('createdAt', 40);
+    }
+
+    match /engagementLogs/{id} {
+      allow create: if d().keys().hasOnly(['action', 'target', 'country', 'city', 'timezone', 'userLanguage', 'createdAt'])
+        && reqStr('action', 40) && optStr('target', 100) && optStr('country', 60) && optStr('city', 60)
+        && optStr('timezone', 50) && optStr('userLanguage', 10) && reqStr('createdAt', 40);
+    }
+
+    // Anything not matched above is denied.
+  }
+}

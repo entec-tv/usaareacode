@@ -12,6 +12,7 @@ const cols = [
       { to: "/", labelEn: "Lookup Hub", labelAr: "مركز الاستعلام الرئيسي" },
       { to: "/state", labelEn: "States Directory", labelAr: "دليل الولايات" },
       { to: "/extractor", labelEn: "Bulk Extractor", labelAr: "استخراج الأرقام" },
+      { to: "/who-called-me", labelEn: "Who Called Me?", labelAr: "مين كلمني؟" },
       { to: "/converter", labelEn: "Time Converter", labelAr: "محول التوقيت" },
       { to: "/new-area-codes", labelEn: "New Area Codes", labelAr: "أحدث مفاتيح المناطق" },
       { to: "/area-code-data", labelEn: "Free Area Code Data", labelAr: "بيانات مجانية للتحميل" },

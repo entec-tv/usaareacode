@@ -33,6 +33,7 @@ import {
 } from "@/data/areaCodes";
 import { NpaHistoryFacts } from "@/components/site/NpaHistoryFacts";
 import { NpaGuideLinks } from "@/components/guides/NpaGuideLinks";
+import { NumberLookupForm } from "@/components/who-called/WhoCalledWidgets";
 import { NPA_FACTS } from "@/data/npaFacts";
 import { buildIntroducedFaq, buildNpaHistoryParagraph, inServiceYear } from "@/lib/npa-history";
 import { getAreaCodeCoordinates } from "@/data/geoCoordinates";
@@ -986,6 +987,22 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                   </details>
                 ))}
               </div>
+            </section>
+
+            <section
+              className="rounded-2xl border border-border/80 bg-card/60 p-5 sm:p-6 space-y-3"
+              aria-labelledby="npa-wcm-heading"
+            >
+              <h2 id="npa-wcm-heading" className="font-display text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                <PhoneCall className="size-4 text-primary" />
+                {isAr ? `مين كلمني من ${activeHeroMatch.code}؟` : `Who called me from ${activeHeroMatch.code}?`}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {isAr
+                  ? "اكتب باقي الرقم لترى بلاغات الزوار عنه أو لتبلغ عن مكالمة مزعجة."
+                  : "Type the rest of the number to read visitor reports about it or report an unwanted call."}
+              </p>
+              <NumberLookupForm isAr={isAr} npa={activeHeroMatch.code} />
             </section>
 
             <NpaGuideLinks

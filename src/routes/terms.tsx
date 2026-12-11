@@ -32,7 +32,7 @@ function TermsPage() {
             {isAr ? "شروط الاستخدام" : "Terms of Service"}
           </h1>
           <p className="text-xs text-muted-foreground">
-            {isAr ? "سارية منذ: 1 يناير 2026" : "Effective: January 1, 2026"}
+            {isAr ? "سارية منذ: 1 يناير 2026 · آخر تحديث: 11 ديسمبر 2026" : "Effective: January 1, 2026 · Updated: December 11, 2026"}
           </p>
         </div>
 
@@ -70,9 +70,39 @@ function TermsPage() {
             </p>
           </div>
 
+          <div id="who-called-me" className="scroll-mt-24">
+            <h2 className="font-display text-sm sm:text-base font-bold text-foreground mb-1">
+              {isAr ? "4. بلاغات «مين كلمني»" : '4. "Who Called Me" Reports'}
+            </h2>
+            <ul className="list-disc ps-5 space-y-1.5">
+              <li>
+                {isAr
+                  ? "اكتب فقط ما حدث في المكالمة من تجربتك. لا تكتب أسماء أشخاص أو عناوين أو أرقاماً أخرى أو بيانات بنكية، ولا تتهم شخصاً محدداً."
+                  : "Only describe what happened on the call, from your own experience. Do not post people's names, addresses, other phone numbers or financial details, and do not accuse a named person."}
+              </li>
+              <li>
+                {isAr
+                  ? "يُمنع المحتوى المسيء أو التهديد أو الإعلانات أو الروابط أو البلاغات الكاذبة. نحذف البيانات الشخصية تلقائياً، ونحجز بعض التعليقات للمراجعة، ونخفي التعليقات التي يبلّغ عنها عدة زوار، ويحق لنا حذف أي بلاغ."
+                  : "Abusive content, threats, ads, links and false reports are not allowed. We remove personal details automatically, hold some comments for review, hide comments that several visitors flag, and may remove any report."}
+              </li>
+              <li>
+                {isAr
+                  ? "البلاغات آراء أصحابها وليست تحققاً من ENTEC. لا نعرض هوية صاحب أي رقم، والرقم الظاهر قد يكون مزيفاً."
+                  : "Reports are the opinions of the people who post them, not findings by ENTEC. We do not identify who owns any number, and caller ID can be spoofed."}
+              </li>
+              <li>
+                {isAr
+                  ? "إذا كان الرقم لك، استخدم رابط «طلب الإزالة» في صفحة الرقم أو راسلنا على "
+                  : "If a number is yours, use the “Request removal” link on its page or email "}
+                <a href={`mailto:${COMPANY.email}`} className="text-primary hover:underline">{COMPANY.email}</a>
+                {isAr ? ". نراجع الطلبات يدوياً عادة خلال 7 أيام عمل." : ". Requests are reviewed by hand, usually within 7 business days."}
+              </li>
+            </ul>
+          </div>
+
           <div>
             <h2 className="font-display text-sm sm:text-base font-bold text-foreground mb-1">
-              {isAr ? "4. القانون الحاكم" : "4. Governing Law"}
+              {isAr ? "5. القانون الحاكم" : "5. Governing Law"}
             </h2>
             <p>
               {isAr

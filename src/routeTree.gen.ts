@@ -22,10 +22,12 @@ import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as NewAreaCodesRouteImport } from './routes/new-area-codes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WhoCalledMeRouteImport } from './routes/who-called-me'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesSlugRouteImport } from './routes/guides/$slug'
+import { Route as NumberPhoneRouteImport } from './routes/number/$phone'
 import { Route as StateIndexRouteImport } from './routes/state/index'
 import { Route as StateStateRouteImport } from './routes/state/$state'
 
@@ -94,6 +96,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhoCalledMeRoute = WhoCalledMeRouteImport.update({
+  id: '/who-called-me',
+  path: '/who-called-me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -112,6 +119,11 @@ const GuidesIndexRoute = GuidesIndexRouteImport.update({
 const GuidesSlugRoute = GuidesSlugRouteImport.update({
   id: '/guides/$slug',
   path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NumberPhoneRoute = NumberPhoneRouteImport.update({
+  id: '/number/$phone',
+  path: '/number/$phone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StateIndexRoute = StateIndexRouteImport.update({
@@ -139,8 +151,10 @@ export interface FileRoutesByFullPath {
   '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/who-called-me': typeof WhoCalledMeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/number/$phone': typeof NumberPhoneRoute
   '/state/$state': typeof StateStateRoute
   '/blog/': typeof BlogIndexRoute
   '/guides/': typeof GuidesIndexRoute
@@ -160,8 +174,10 @@ export interface FileRoutesByTo {
   '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/who-called-me': typeof WhoCalledMeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/number/$phone': typeof NumberPhoneRoute
   '/state/$state': typeof StateStateRoute
   '/blog': typeof BlogIndexRoute
   '/guides': typeof GuidesIndexRoute
@@ -182,8 +198,10 @@ export interface FileRoutesById {
   '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/who-called-me': typeof WhoCalledMeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/number/$phone': typeof NumberPhoneRoute
   '/state/$state': typeof StateStateRoute
   '/blog/': typeof BlogIndexRoute
   '/guides/': typeof GuidesIndexRoute
@@ -205,8 +223,10 @@ export interface FileRouteTypes {
     | '/new-area-codes'
     | '/privacy'
     | '/terms'
+    | '/who-called-me'
     | '/blog/$slug'
     | '/guides/$slug'
+    | '/number/$phone'
     | '/state/$state'
     | '/blog/'
     | '/guides/'
@@ -226,8 +246,10 @@ export interface FileRouteTypes {
     | '/new-area-codes'
     | '/privacy'
     | '/terms'
+    | '/who-called-me'
     | '/blog/$slug'
     | '/guides/$slug'
+    | '/number/$phone'
     | '/state/$state'
     | '/blog'
     | '/guides'
@@ -247,8 +269,10 @@ export interface FileRouteTypes {
     | '/new-area-codes'
     | '/privacy'
     | '/terms'
+    | '/who-called-me'
     | '/blog/$slug'
     | '/guides/$slug'
+    | '/number/$phone'
     | '/state/$state'
     | '/blog/'
     | '/guides/'
@@ -269,8 +293,10 @@ export interface RootRouteChildren {
   NewAreaCodesRoute: typeof NewAreaCodesRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  WhoCalledMeRoute: typeof WhoCalledMeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
+  NumberPhoneRoute: typeof NumberPhoneRoute
   StateStateRoute: typeof StateStateRoute
   BlogIndexRoute: typeof BlogIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
@@ -370,6 +396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/who-called-me': {
+      id: '/who-called-me'
+      path: '/who-called-me'
+      fullPath: '/who-called-me'
+      preLoaderRoute: typeof WhoCalledMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -396,6 +429,13 @@ declare module '@tanstack/react-router' {
       path: '/guides/$slug'
       fullPath: '/guides/$slug'
       preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/number/$phone': {
+      id: '/number/$phone'
+      path: '/number/$phone'
+      fullPath: '/number/$phone'
+      preLoaderRoute: typeof NumberPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/state/': {
@@ -429,8 +469,10 @@ const rootRouteChildren: RootRouteChildren = {
   NewAreaCodesRoute: NewAreaCodesRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  WhoCalledMeRoute: WhoCalledMeRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
+  NumberPhoneRoute: NumberPhoneRoute,
   StateStateRoute: StateStateRoute,
   BlogIndexRoute: BlogIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,

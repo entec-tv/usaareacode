@@ -138,6 +138,35 @@ export default {
         });
       }
 
+      // Live sitemap of "who called me" number pages that have enough approved reports
+      if (url.pathname === "/sitemap-numbers.xml") {
+        const [{ listIndexableNumbers }, { renderUrlset }, { parseNanpNumber }] = await Promise.all([
+          import("./lib/who-called/store.server"),
+          import("./lib/sitemap-builder"),
+          import("./lib/who-called/shared"),
+        ]);
+        const rows = await listIndexableNumbers();
+        const entries = rows.flatMap((r) => {
+          const p = parseNanpNumber(r.number);
+          if (!p) return [];
+          return [{
+            enPath: `/number/${p.slug}`,
+            arPath: `/ar/number/${p.slug}`,
+            lastmod: (r.lastReportAt || new Date().toISOString()).slice(0, 10),
+            changefreq: "weekly" as const,
+            priorityEn: "0.5",
+            priorityAr: "0.4",
+          }];
+        });
+        return new Response(renderUrlset(entries), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=3600, s-maxage=3600",
+          },
+        });
+      }
+
       // Dynamic Edge Open Graph image cards (/og/...)
       const ogResponse = renderOgCardResponse(url.pathname);
       if (ogResponse) {
@@ -151,7 +180,14 @@ export default {
       // Cache valid HTML responses on the CDN & inject security headers
       if (normalized.status === 200 && normalized.headers.get("content-type")?.includes("text/html")) {
         const headers = new Headers(normalized.headers);
-        headers.set("Cache-Control", "public, max-age=300, s-maxage=86400, stale-while-revalidate=3600");
+        // "Who called me" pages change whenever someone reports: keep the CDN copy short.
+        const isLive = /^(\/ar)?\/(number\/|who-called-me\/?$)/.test(url.pathname);
+        headers.set(
+          "Cache-Control",
+          isLive
+            ? "public, max-age=60, s-maxage=300, stale-while-revalidate=60"
+            : "public, max-age=300, s-maxage=86400, stale-while-revalidate=3600",
+        );
         // Inject AI / security headers
         for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
           headers.set(key, value);
