@@ -76,8 +76,8 @@ function TermsPage() {
             </h2>
             <p>
               {isAr
-                ? "تخضع هذه الشروط وتُفسَّر وفق قوانين كومنولث بنسلفانيا والولايات المتحدة الأمريكية."
-                : "Governed by the laws of the Commonwealth of Pennsylvania and the United States of America."}
+                ? "يدير الموقع شركة ENTEC LLC ومقرها مالفرن، بنسلفانيا. تخضع هذه الشروط وتُفسَّر وفق قوانين كومنولث بنسلفانيا والولايات المتحدة الأمريكية."
+                : "This site is operated by ENTEC LLC, Malvern, Pennsylvania. These terms are governed by the laws of the Commonwealth of Pennsylvania and the United States of America."}
             </p>
           </div>
         </div>

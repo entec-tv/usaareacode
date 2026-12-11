@@ -62,8 +62,8 @@ function PrivacyPage() {
           <Block title={isAr ? "1. من نحن" : "1. Who we are"}>
             <p>
               {isAr
-                ? `هذا الموقع (${COMPANY.canonicalDomain}) تديره ${COMPANY.name}. يمكنك استخدام كل أدوات البحث دون إنشاء حساب ودون إدخال اسمك أو بريدك.`
-                : `This site (${COMPANY.canonicalDomain}) is run by ${COMPANY.name}. You can use every lookup tool without an account and without giving your name or email.`}
+                ? `هذا الموقع (${COMPANY.canonicalDomain}) تديره ${COMPANY.legalName} (مالفرن، بنسلفانيا، الولايات المتحدة). يمكنك استخدام كل أدوات البحث دون إنشاء حساب ودون إدخال اسمك أو بريدك.`
+                : `This site (${COMPANY.canonicalDomain}) is run by ${COMPANY.legalName} (Malvern, Pennsylvania, USA). You can use every lookup tool without an account and without giving your name or email.`}
             </p>
           </Block>
 

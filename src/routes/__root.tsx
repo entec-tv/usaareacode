@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content:
             "area codes, phone intelligence, NANPA lookup, NPA NXX, TCPA calling window, timezone converter, US area code, Canada area code, telecom carrier lookup, bulk phone cleanser, robocall scam alert, reverse phone lookup, phone number verification, local area codes, dial codes, phone code finder, carrier identification, line type check, VoIP detection, الاستعلام عن أرقام الهواتف, كود المنطقة, التحقق من رقم الهاتف, مفاتيح الدول, أرقام الهواتف الأمريكية, كشف المتصل",
         },
-        { name: "author", content: COMPANY.name },
+        { name: "author", content: `${COMPANY.name} (${COMPANY.legalName})` },
         // Combine indexing directives with AI training opt-out in a single robots tag
         {
           name: "robots",

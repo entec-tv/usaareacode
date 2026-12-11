@@ -9,8 +9,7 @@ export const NANPA_FILE_DATE = "2026-12-10";
 export const COMPANY = {
   // Core Identity
   name: "ENTEC",
-  // TODO: confirm the registered legal name with the owner before publishing it.
-  legalName: "ENTEC",
+  legalName: "ENTEC LLC", // confirmed by the owner 2026-12-11
   tradeName: "ENTEC Data Solutions",
   brand: "ENTEC Phone Intelligence Hub",
   tagline: "Authoritative North American Numbering Plan & Phone Intelligence",
@@ -18,11 +17,11 @@ export const COMPANY = {
     "Real-time North American Numbering Plan (NANP) intelligence, live timezone mapping, TCPA calling windows, carrier insights, and robocall fraud mitigation engineered by ENTEC.",
 
   // Headquarters & Operations
-  address: "United States & Canada (Digital Operations Portal)",
+  address: "Malvern, Pennsylvania, United States",
   street: "",
-  city: "Nationwide",
-  state: "United States",
-  stateAbbr: "US",
+  city: "Malvern",
+  state: "Pennsylvania",
+  stateAbbr: "PA",
   zip: "",
   country: "United States",
   countryCode: "US",
@@ -68,7 +67,14 @@ export const COMPANY = {
         "@type": "Organization",
         "@id": "https://usaareacodea.com/#organization",
         "name": "ENTEC",
+        "legalName": "ENTEC LLC",
         "url": "https://usaareacodea.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Malvern",
+          "addressRegion": "PA",
+          "addressCountry": "US",
+        },
         "logo": "https://usaareacodea.com/entec-logo.webp",
         "email": "info@entec.store",
         // Only list profiles ENTEC actually owns. Add real X / LinkedIn / Facebook URLs here.

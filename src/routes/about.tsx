@@ -66,8 +66,8 @@ function AboutPage() {
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {isAr
-              ? `${COMPANY.name} تدير ${COMPANY.canonicalDomain}: مرجع مجاني لمعرفة مكان أي كود منطقة في أمريكا الشمالية، ووقته المحلي، وهل الاتصال به الآن مناسب.`
-              : `${COMPANY.name} runs ${COMPANY.canonicalDomain}, a free reference for finding where any North American area code is, what time it is there, and whether it's a reasonable time to call.`}
+              ? `${COMPANY.legalName}، ومقرها مالفرن في ولاية بنسلفانيا، تدير ${COMPANY.canonicalDomain}: مرجع مجاني لمعرفة مكان أي كود منطقة في أمريكا الشمالية، ووقته المحلي، وهل الاتصال به الآن مناسب.`
+              : `${COMPANY.legalName}, based in Malvern, Pennsylvania, runs ${COMPANY.canonicalDomain}, a free reference for finding where any North American area code is, what time it is there, and whether it's a reasonable time to call.`}
           </p>
         </div>
 
