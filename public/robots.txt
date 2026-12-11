@@ -107,7 +107,6 @@ Allow: /
 
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 2
 
 User-agent: Slurp
 Allow: /
@@ -115,7 +114,6 @@ Crawl-delay: 3
 
 User-agent: DuckDuckBot
 Allow: /
-Crawl-delay: 2
 
 User-agent: Twitterbot
 Allow: /
@@ -143,3 +141,4 @@ Disallow: /_build/
 
 # --- Sitemap ---
 Sitemap: https://usaareacodea.com/sitemap.xml
+Sitemap: https://usaareacodea.com/sitemap-guides.xml

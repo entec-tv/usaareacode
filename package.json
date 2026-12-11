@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "seo:indexnow": "node scripts/indexnow-ping.mjs"
+    "seo:indexnow": "node scripts/indexnow.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
