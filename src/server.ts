@@ -78,6 +78,10 @@ function legacyRedirectTarget(url: URL): string | null {
   const codeMatch = path.match(/^(\/ar)?\/code\/(\d{3})\/?$/);
   if (codeMatch) return `${codeMatch[1] ?? ""}/${codeMatch[2]}`;
 
+  // Codes that were listed by mistake but are not assigned by NANPA → state hub
+  const removedCode = path.match(/^(\/ar)?\/(328|675)\/?$/);
+  if (removedCode) return `${removedCode[1] ?? ""}/state/indiana`;
+
   // /index.html → /
   if (path === "/index.html") return "/";
 

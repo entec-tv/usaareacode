@@ -23,7 +23,7 @@ export interface AreaCode {
 }
 
 const RAW = `
-AL|Alabama|US|America/Chicago|205=Birmingham, Hoover;251=Mobile, Daphne;256=Huntsville, Decatur;334=Montgomery, Dothan;659=Birmingham;938=Huntsville
+AL|Alabama|US|America/Chicago|205=Birmingham, Hoover;251=Mobile, Daphne;256=Huntsville, Decatur;334=Montgomery, Dothan;483=Montgomery, Dothan;659=Birmingham;938=Huntsville
 AK|Alaska|US|America/Anchorage|907=Anchorage, Juneau, Fairbanks
 AZ|Arizona|US|America/Phoenix|480=Mesa, Scottsdale;520=Tucson;602=Phoenix;623=Glendale, Peoria;928=Flagstaff, Yuma
 AR|Arkansas|US|America/Chicago|479=Fayetteville, Fort Smith;501=Little Rock;870=Jonesboro, Pine Bluff;327=Little Rock, Fort Smith
@@ -37,7 +37,7 @@ GA|Georgia|US|America/New_York|229=Albany, Valdosta;404=Atlanta;470=Atlanta;478=
 HI|Hawaii|US|Pacific/Honolulu|808=Honolulu, Hilo, Kahului
 ID|Idaho|US|America/Boise|208=Boise, Idaho Falls;986=Boise
 IL|Illinois|US|America/Chicago|217=Springfield, Champaign;224=Evanston, Waukegan;309=Peoria, Bloomington;312=Chicago;331=Aurora, Naperville;447=Springfield;464=Cicero;618=Belleville, Carbondale;630=Naperville, Aurora;708=Cicero, Oak Lawn;730=Belleville;773=Chicago;779=Rockford, Joliet;815=Rockford, Joliet;847=Schaumburg, Evanston;872=Chicago;861=Chicago, Aurora
-IN|Indiana|US|America/Indiana/Indianapolis|219=Gary, Hammond;260=Fort Wayne;317=Indianapolis;463=Indianapolis;574=South Bend, Elkhart;765=Muncie, Lafayette;812=Evansville, Bloomington;930=Evansville;328=Indianapolis, Fort Wayne;675=Indianapolis, Fort Wayne
+IN|Indiana|US|America/Indiana/Indianapolis|219=Gary, Hammond;260=Fort Wayne;317=Indianapolis;463=Indianapolis;574=South Bend, Elkhart;765=Muncie, Lafayette;812=Evansville, Bloomington;930=Evansville
 IA|Iowa|US|America/Chicago|319=Cedar Rapids, Iowa City;515=Des Moines, Ames;563=Davenport, Dubuque;641=Mason City, Ottumwa;712=Sioux City, Council Bluffs
 KS|Kansas|US|America/Chicago|316=Wichita;620=Dodge City, Hutchinson;785=Topeka, Lawrence;913=Overland Park, Kansas City
 KY|Kentucky|US|America/New_York|270=Bowling Green, Owensboro;364=Hopkinsville;502=Louisville, Frankfort;606=Ashland, Pikeville;859=Lexington, Covington
@@ -47,15 +47,15 @@ MD|Maryland|US|America/New_York|227=Silver Spring;240=Frederick, Rockville;301=S
 MA|Massachusetts|US|America/New_York|339=Quincy, Lynn;351=Lowell, Lawrence;413=Springfield, Pittsfield;508=Worcester, New Bedford;617=Boston, Cambridge;774=Worcester;781=Waltham, Quincy;857=Boston;978=Lowell, Concord
 MI|Michigan|US|America/Detroit|231=Traverse City, Muskegon;248=Troy, Pontiac;269=Kalamazoo, Battle Creek;313=Detroit;517=Lansing, Jackson;586=Warren, Sterling Heights;616=Grand Rapids;679=Detroit;734=Ann Arbor, Livonia;810=Flint, Port Huron;906=Marquette, Sault Ste. Marie;947=Troy;989=Saginaw, Midland
 MN|Minnesota|US|America/Chicago|218=Duluth, Moorhead;320=St. Cloud, Willmar;507=Rochester, Mankato;612=Minneapolis;651=St. Paul;763=Brooklyn Park, Maple Grove;952=Bloomington, Eden Prairie;924=Minneapolis, Saint Paul
-MS|Mississippi|US|America/Chicago|228=Gulfport, Biloxi;601=Jackson, Hattiesburg;662=Tupelo, Southaven;769=Jackson, Meridian
-MO|Missouri|US|America/Chicago|235=St. Louis;314=St. Louis;417=Springfield, Joplin;557=St. Louis;573=Columbia, Cape Girardeau;636=O'Fallon, St. Charles;660=Sedalia, Kirksville;816=Kansas City, Independence
+MS|Mississippi|US|America/Chicago|228=Gulfport, Biloxi;601=Jackson, Hattiesburg;662=Tupelo, Southaven;471=Tupelo, Southaven;769=Jackson, Meridian
+MO|Missouri|US|America/Chicago|235=St. Louis;314=St. Louis;417=Springfield, Joplin;557=St. Louis;573=Columbia, Cape Girardeau;636=O'Fallon, St. Charles;660=Sedalia, Kirksville;816=Kansas City, Independence;975=Kansas City, Independence
 MT|Montana|US|America/Denver|406=Billings, Missoula, Bozeman
 NE|Nebraska|US|America/Chicago|308=Grand Island, Scottsbluff;402=Omaha, Lincoln;531=Omaha
 NV|Nevada|US|America/Los_Angeles|702=Las Vegas, Henderson;725=Las Vegas;775=Reno, Carson City
 NH|New Hampshire|US|America/New_York|603=Manchester, Nashua
 NJ|New Jersey|US|America/New_York|201=Jersey City, Hackensack;551=Jersey City;609=Trenton, Atlantic City;640=Trenton;732=Toms River, Edison;848=Toms River;856=Camden, Vineland;862=Newark;908=Elizabeth, Plainfield;973=Newark, Paterson
 NM|New Mexico|US|America/Denver|505=Albuquerque, Santa Fe;575=Las Cruces, Roswell
-NY|New York|US|America/New_York|212=Manhattan;315=Syracuse, Utica;329=Syracuse;332=Manhattan;347=Brooklyn, Queens;363=Poughkeepsie;516=Hempstead, Nassau County;518=Albany, Schenectady;585=Rochester;607=Binghamton, Ithaca;631=Suffolk County, Islip;646=Manhattan;680=Syracuse;716=Buffalo, Niagara Falls;718=Brooklyn, Bronx;838=Albany;845=Poughkeepsie, Newburgh;914=Yonkers, White Plains;917=New York City;929=Brooklyn, Queens;934=Suffolk County;624=New York City, Buffalo
+NY|New York|US|America/New_York|212=Manhattan;315=Syracuse, Utica;329=Syracuse;332=Manhattan;347=Brooklyn, Queens;363=Poughkeepsie;516=Hempstead, Nassau County;518=Albany, Schenectady;585=Rochester;607=Binghamton, Ithaca;631=Suffolk County, Islip;646=Manhattan;680=Syracuse;716=Buffalo, Niagara Falls;718=Brooklyn, Bronx;465=Brooklyn, Bronx;838=Albany;845=Poughkeepsie, Newburgh;914=Yonkers, White Plains;917=New York City;929=Brooklyn, Queens;934=Suffolk County;624=New York City, Buffalo
 NC|North Carolina|US|America/New_York|252=Greenville, Rocky Mount;336=Greensboro, Winston-Salem;704=Charlotte;743=Greensboro;828=Asheville, Hickory;910=Fayetteville, Wilmington;919=Raleigh, Durham;980=Charlotte;984=Raleigh;472=Charlotte, Raleigh
 ND|North Dakota|US|America/Chicago|701=Fargo, Bismarck
 OH|Ohio|US|America/New_York|216=Cleveland;220=Newark, Zanesville;234=Akron, Canton;283=Cincinnati;326=Dayton;330=Akron, Youngstown;380=Columbus;419=Toledo, Sandusky;440=Parma, Lorain;513=Cincinnati;567=Toledo;614=Columbus;740=Athens, Zanesville;937=Dayton, Springfield;436=Columbus, Cleveland
@@ -65,7 +65,7 @@ PA|Pennsylvania|US|America/New_York|215=Philadelphia;223=Harrisburg, York;267=Ph
 RI|Rhode Island|US|America/New_York|401=Providence, Warwick
 SC|South Carolina|US|America/New_York|803=Columbia, Rock Hill;839=Columbia;843=Charleston, Myrtle Beach;854=Charleston;864=Greenville, Spartanburg;821=Charleston, Columbia
 SD|South Dakota|US|America/Chicago|605=Sioux Falls, Rapid City
-TN|Tennessee|US|America/Chicago|423=Chattanooga, Johnson City;615=Nashville, Murfreesboro;629=Nashville;731=Jackson;865=Knoxville;901=Memphis;931=Clarksville, Columbia
+TN|Tennessee|US|America/Chicago|423=Chattanooga, Johnson City;729=Chattanooga, Johnson City;615=Nashville, Murfreesboro;629=Nashville;731=Jackson;865=Knoxville;901=Memphis;931=Clarksville, Columbia
 TX|Texas|US|America/Chicago|210=San Antonio;214=Dallas;254=Waco, Killeen;281=Houston;325=Abilene, San Angelo;346=Houston;361=Corpus Christi;409=Beaumont, Galveston;430=Tyler, Texarkana;432=Midland, Odessa;469=Dallas, Plano;512=Austin;682=Fort Worth;713=Houston;726=San Antonio;737=Austin;806=Lubbock, Amarillo;817=Fort Worth, Arlington;830=New Braunfels, Del Rio;832=Houston;903=Tyler, Sherman;915=El Paso;936=Conroe, Huntsville;940=Denton, Wichita Falls;945=Dallas;956=Laredo, McAllen;972=Dallas, Irving;979=College Station, Bryan;621=Houston, San Antonio
 UT|Utah|US|America/Denver|385=Salt Lake City;435=St. George, Park City;801=Salt Lake City, Provo
 VT|Vermont|US|America/New_York|802=Burlington, Montpelier
