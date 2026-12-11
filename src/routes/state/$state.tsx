@@ -9,6 +9,8 @@ import { getStateDialingRule, STATE_BY_ABBR, STATE_BY_SLUG, ALL_STATE_HUBS } fro
 import { callingWindow, localTime } from "@/lib/nanp";
 import { useI18n } from "@/lib/i18n";
 import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
+import { buildStateFacts, buildStateFaqs } from "@/lib/state-facts";
+import { StateFactsSections } from "@/components/site/StateFacts";
 
 function resolveStateEntry(param: string) {
   const normalized = param.trim().toLowerCase();
@@ -47,12 +49,17 @@ export const Route = createFileRoute("/state/$state")({
     }
 
     const codeSample = entry.codes.slice(0, 6).map((c) => c.code).join(", ");
+    const facts = buildStateFacts(entry.codes);
+    const zoneCount = facts.zones.length;
+    const firstYear = facts.timeline.find((t) => t.inService)?.inService?.slice(0, 4);
     const title = isAr
       ? `مفاتيح مناطق ${entry.regionName}: كل الـ ${entry.codes.length} كود والخريطة | ${COMPANY.name}`
       : `${entry.regionName} Area Codes: All ${entry.codes.length} Codes & Map (2026) | ${COMPANY.name}`;
     const description = isAr
-      ? `قائمة كافة مفاتيح المناطق في ${entry.regionName} (${codeSample}) مع التوقيت المحلي الحي، ساعات الاتصال القانونية، ومشغلي الشبكات.`
-      : `Complete directory of all ${entry.codes.length} area codes in ${entry.regionName} (${codeSample}). Check live local time, carrier attribution, and calling curfew rules.`;
+      ? `كل أكواد مناطق ${entry.regionName} (${codeSample})${firstYear ? ` وتاريخها منذ ${firstYear}` : ""}، أهم المدن، ${zoneCount === 2 ? "منطقتين زمنيتين" : zoneCount > 2 ? `${zoneCount} مناطق زمنية` : "التوقيت"} وقواعد الاتصال المحلي، من بيانات NANPA.`
+      : entry.country === "TF"
+        ? `Complete directory of all ${entry.codes.length} toll-free area codes (${codeSample}), with their history since ${firstYear ?? "1966"} from NANPA data.`
+        : `${entry.codes.length === 1 ? `${entry.regionName}'s area code` : `All ${entry.codes.length} ${entry.regionName} area codes`} (${codeSample})${firstYear ? `, history since ${firstYear}` : ""}, major cities, ${zoneCount > 1 ? `${zoneCount} time zones` : "time zone"} and local dialing rules, from NANPA data.`;
 
     return buildLocaleHeadMeta({
       title,
@@ -108,6 +115,15 @@ function StateHubPage() {
   const win = callingWindow(clock.hour);
   const rule = getStateDialingRule(entry.region, entry.country);
 
+  const stateFacts = useMemo(() => buildStateFacts(entry.codes), [entry.codes]);
+  const stateFaqs = useMemo(
+    () =>
+      entry.country === "TF"
+        ? []
+        : buildStateFaqs(entry.regionName, stateFacts, new Set(entry.codes.map((c) => c.code)).size, isAr ? "ar" : "en"),
+    [entry, stateFacts, isAr],
+  );
+
   const nearbyRegions = useMemo(
     () =>
       ALL_STATE_HUBS.filter(
@@ -149,9 +165,21 @@ function StateHubPage() {
             })),
           },
         },
+        ...(stateFaqs.length
+          ? [
+              {
+                "@type": "FAQPage",
+                mainEntity: stateFaqs.map((f) => ({
+                  "@type": "Question",
+                  name: f.question,
+                  acceptedAnswer: { "@type": "Answer", text: f.answer },
+                })),
+              },
+            ]
+          : []),
       ],
     };
-  }, [entry, isAr]);
+  }, [entry, isAr, stateFaqs]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -317,6 +345,17 @@ function StateHubPage() {
             </table>
           </div>
         </section>
+
+        {entry.country !== "TF" && (
+          <StateFactsSections
+            name={entry.regionName}
+            facts={stateFacts}
+            faqs={stateFaqs}
+            country={entry.country}
+            isAr={isAr}
+            now={now}
+          />
+        )}
 
         {/* Cross-linking to related research & neighboring state hubs */}
         {(relatedPosts.length > 0 || nearbyRegions.length > 0) && (

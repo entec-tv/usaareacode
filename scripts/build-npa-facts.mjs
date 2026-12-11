@@ -121,6 +121,25 @@ for (const r of inService) {
   facts[code] = fact;
 }
 
+// Codes NANPA has assigned to a geographic area but that are not in service yet (upcoming relief).
+const upcoming = records
+  .filter((r) => r.ASSIGNED === "Yes" && r.IN_SERVICE !== "Y" && r.USE === "G" && /^\d{3}$/.test(r.NPA_ID))
+  .map((r) => {
+    const u = { code: r.NPA_ID, location: r.LOCATION };
+    const assigned = toIso(r.ASSIGNMENT_DT);
+    if (assigned) u.assigned = assigned;
+    const planned = toIso(r.IN_SERVICE_DT);
+    if (planned) u.plannedInService = planned;
+    if (/^\d{3}$/.test(r.PARENT_NPA_ID)) u.parent = r.PARENT_NPA_ID;
+    const overlayWith = (r.OVERLAY_COMPLEX || "")
+      .split(/[\/,]/)
+      .map((c) => c.trim())
+      .filter((c) => /^\d{3}$/.test(c) && c !== r.NPA_ID);
+    if (overlayWith.length) u.overlayWith = overlayWith;
+    return u;
+  })
+  .sort((a, b) => a.code.localeCompare(b.code));
+
 let fileDate = "";
 const fd = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(fileDateRaw || "");
 if (fd) fileDate = `${fd[3]}-${fd[1].padStart(2, "0")}-${fd[2].padStart(2, "0")}`;
@@ -156,8 +175,25 @@ export const NPA_FACTS_SOURCE = {
   fileDate: ${JSON.stringify(fileDate)},
 };
 
+export interface NpaUpcoming {
+  code: string;
+  /** NANPA LOCATION field (state/province). */
+  location: string;
+  /** Date NANPA assigned the code. */
+  assigned?: string;
+  /** Planned in-service date, when NANPA lists one. */
+  plannedInService?: string;
+  /** NPA the new code relieves. */
+  parent?: string;
+  /** NPAs it will overlay (NANPA OVERLAY_COMPLEX, minus itself). */
+  overlayWith?: string[];
+}
+
+/** Assigned geographic NPAs that are not in service yet, per NANPA. */
+export const NPA_UPCOMING: NpaUpcoming[] = ${JSON.stringify(upcoming)};
+
 export const NPA_FACTS: Record<string, NpaFact> = ${JSON.stringify(facts, null, 0).replace(/\},"/g, '},\n  "').replace(/^\{/, "{\n  ").replace(/\}$/, "\n}")};
 `;
 writeFileSync(outPath, out);
-console.log(`Wrote ${Object.keys(facts).length} NPA facts to ${outPath} (file date ${fileDate})`);
+console.log(`Wrote ${Object.keys(facts).length} NPA facts + ${upcoming.length} upcoming to ${outPath} (file date ${fileDate})`);
 console.log(`Reminder: set NANPA_FILE_DATE in src/data/company.ts to ${fileDate} and add a line to the update log in src/routes/methodology.tsx.`);

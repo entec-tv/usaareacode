@@ -195,6 +195,12 @@ function MethodologyPage() {
               <li>
                 <span className="font-mono text-foreground">2026-12-11</span>{" "}
                 {isAr
+                  ? "صفحات الولايات: إضافة تاريخ الأكواد والمناطق الزمنية وقواعد الاتصال والأكواد القادمة (451 و565 و761 وغيرها) من NANPA، وتصحيح مدن 29 كودًا متداخلًا حديثًا لتطابق منطقة الكود الأصلي حسب NANPA."
+                  : "State pages: added code history, time zones, dialing rules and upcoming codes (451, 565, 761 and others) from NANPA, and corrected the cities of 29 recent overlay codes to match the territory of the code they overlay per NANPA."}
+              </li>
+              <li>
+                <span className="font-mono text-foreground">2026-12-11</span>{" "}
+                {isAr
                   ? "تصحيح المنطقة الزمنية لأكواد في تينيسي وإنديانا وكنتاكي وتكساس وفق NANPA، وإضافة ملاحظة للأكواد الممتدة على منطقتين."
                   : "Corrected time zones for codes in Tennessee, Indiana, Kentucky and Texas to match NANPA, and labelled codes that span two zones."}
               </li>

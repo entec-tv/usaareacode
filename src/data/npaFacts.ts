@@ -29,6 +29,23 @@ export const NPA_FACTS_SOURCE = {
   fileDate: "2026-12-10",
 };
 
+export interface NpaUpcoming {
+  code: string;
+  /** NANPA LOCATION field (state/province). */
+  location: string;
+  /** Date NANPA assigned the code. */
+  assigned?: string;
+  /** Planned in-service date, when NANPA lists one. */
+  plannedInService?: string;
+  /** NPA the new code relieves. */
+  parent?: string;
+  /** NPAs it will overlay (NANPA OVERLAY_COMPLEX, minus itself). */
+  overlayWith?: string[];
+}
+
+/** Assigned geographic NPAs that are not in service yet, per NANPA. */
+export const NPA_UPCOMING: NpaUpcoming[] = [{"code":"273","location":"QUEBEC","assigned":"2025-10-16","plannedInService":"2027-02-27","parent":"418","overlayWith":["367","418","581"]},{"code":"451","location":"NC","assigned":"2026-09-15","plannedInService":"2028-09-21","parent":"828","overlayWith":["828"]},{"code":"565","location":"GA","assigned":"2025-05-27","plannedInService":"2027-12-06","parent":"912","overlayWith":["912"]},{"code":"568","location":"ALBERTA","assigned":"2026-09-29","plannedInService":"2028-06-10","parent":"825","overlayWith":["368","403","587","780","825"]},{"code":"761","location":"KY","assigned":"2025-08-07","parent":"502","overlayWith":["502"]},{"code":"851","location":"NOVA SCOTIA - PRINCE EDWARD ISLAND","assigned":"2026-07-29","plannedInService":"2028-05-27","parent":"902","overlayWith":["782","902"]}];
+
 export const NPA_FACTS: Record<string, NpaFact> = {
   "201":{"inService":"1947","overlays":["551"],"children":["609","908","973","551"],"tz":"E","localDialing":"10D"},
   "202":{"inService":"1947","overlays":["771"],"children":["771"],"tz":"E","localDialing":"10D"},
