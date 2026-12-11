@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NpaRouteImport } from './routes/$npa'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AreaCodeDataRouteImport } from './routes/area-code-data'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConverterRouteImport } from './routes/converter'
+import { Route as EmbedRouteImport } from './routes/embed'
 import { Route as ExtractorRouteImport } from './routes/extractor'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as NewAreaCodesRouteImport } from './routes/new-area-codes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
@@ -39,6 +42,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AreaCodeDataRoute = AreaCodeDataRouteImport.update({
+  id: '/area-code-data',
+  path: '/area-code-data',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -47,6 +55,11 @@ const ContactRoute = ContactRouteImport.update({
 const ConverterRoute = ConverterRouteImport.update({
   id: '/converter',
   path: '/converter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmbedRoute = EmbedRouteImport.update({
+  id: '/embed',
+  path: '/embed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExtractorRoute = ExtractorRouteImport.update({
@@ -62,6 +75,11 @@ const FaqRoute = FaqRouteImport.update({
 const MethodologyRoute = MethodologyRouteImport.update({
   id: '/methodology',
   path: '/methodology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewAreaCodesRoute = NewAreaCodesRouteImport.update({
+  id: '/new-area-codes',
+  path: '/new-area-codes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -99,11 +117,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
+  '/area-code-data': typeof AreaCodeDataRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/embed': typeof EmbedRoute
   '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
+  '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -115,11 +136,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
+  '/area-code-data': typeof AreaCodeDataRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/embed': typeof EmbedRoute
   '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
+  '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -132,11 +156,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$npa': typeof NpaRoute
   '/about': typeof AboutRoute
+  '/area-code-data': typeof AreaCodeDataRoute
   '/contact': typeof ContactRoute
   '/converter': typeof ConverterRoute
+  '/embed': typeof EmbedRoute
   '/extractor': typeof ExtractorRoute
   '/faq': typeof FaqRoute
   '/methodology': typeof MethodologyRoute
+  '/new-area-codes': typeof NewAreaCodesRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -150,11 +177,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$npa'
     | '/about'
+    | '/area-code-data'
     | '/contact'
     | '/converter'
+    | '/embed'
     | '/extractor'
     | '/faq'
     | '/methodology'
+    | '/new-area-codes'
     | '/privacy'
     | '/terms'
     | '/blog/$slug'
@@ -166,11 +196,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$npa'
     | '/about'
+    | '/area-code-data'
     | '/contact'
     | '/converter'
+    | '/embed'
     | '/extractor'
     | '/faq'
     | '/methodology'
+    | '/new-area-codes'
     | '/privacy'
     | '/terms'
     | '/blog/$slug'
@@ -182,11 +215,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$npa'
     | '/about'
+    | '/area-code-data'
     | '/contact'
     | '/converter'
+    | '/embed'
     | '/extractor'
     | '/faq'
     | '/methodology'
+    | '/new-area-codes'
     | '/privacy'
     | '/terms'
     | '/blog/$slug'
@@ -199,11 +235,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NpaRoute: typeof NpaRoute
   AboutRoute: typeof AboutRoute
+  AreaCodeDataRoute: typeof AreaCodeDataRoute
   ContactRoute: typeof ContactRoute
   ConverterRoute: typeof ConverterRoute
+  EmbedRoute: typeof EmbedRoute
   ExtractorRoute: typeof ExtractorRoute
   FaqRoute: typeof FaqRoute
   MethodologyRoute: typeof MethodologyRoute
+  NewAreaCodesRoute: typeof NewAreaCodesRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -235,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/area-code-data': {
+      id: '/area-code-data'
+      path: '/area-code-data'
+      fullPath: '/area-code-data'
+      preLoaderRoute: typeof AreaCodeDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -247,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/converter'
       fullPath: '/converter'
       preLoaderRoute: typeof ConverterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/embed': {
+      id: '/embed'
+      path: '/embed'
+      fullPath: '/embed'
+      preLoaderRoute: typeof EmbedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/extractor': {
@@ -268,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/methodology'
       fullPath: '/methodology'
       preLoaderRoute: typeof MethodologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-area-codes': {
+      id: '/new-area-codes'
+      path: '/new-area-codes'
+      fullPath: '/new-area-codes'
+      preLoaderRoute: typeof NewAreaCodesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -319,11 +379,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NpaRoute: NpaRoute,
   AboutRoute: AboutRoute,
+  AreaCodeDataRoute: AreaCodeDataRoute,
   ContactRoute: ContactRoute,
   ConverterRoute: ConverterRoute,
+  EmbedRoute: EmbedRoute,
   ExtractorRoute: ExtractorRoute,
   FaqRoute: FaqRoute,
   MethodologyRoute: MethodologyRoute,
+  NewAreaCodesRoute: NewAreaCodesRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BlogSlugRoute: BlogSlugRoute,

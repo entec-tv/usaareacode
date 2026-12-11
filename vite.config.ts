@@ -6,7 +6,14 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import type { Plugin } from "vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import fs from "node:fs";
 import { writeSplitSitemaps } from "./src/lib/sitemap-builder";
+import {
+  buildOpenDataCsv,
+  buildOpenDataJson,
+  buildOpenDataRows,
+  buildWidgetJs,
+} from "./src/lib/open-data";
 
 function entecSplitSitemapPlugin(): Plugin {
   return {
@@ -14,6 +21,13 @@ function entecSplitSitemapPlugin(): Plugin {
     apply: "build",
     closeBundle() {
       writeSplitSitemaps(".output/public");
+      // Free dataset + embeddable widget (link-earning assets): /data/*, /widget/*
+      const rows = buildOpenDataRows();
+      fs.mkdirSync(".output/public/data", { recursive: true });
+      fs.mkdirSync(".output/public/widget", { recursive: true });
+      fs.writeFileSync(".output/public/data/area-codes.csv", buildOpenDataCsv(rows));
+      fs.writeFileSync(".output/public/data/area-codes.json", buildOpenDataJson(rows));
+      fs.writeFileSync(".output/public/widget/area-code-lookup.js", buildWidgetJs(rows));
     },
   };
 }
