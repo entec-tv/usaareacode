@@ -3,6 +3,9 @@
  * Powers the Header, Footer, SEO JSON-LD structured data, and Analytics Dashboard.
  */
 
+/** Date of the NANPA NPA database export the site's facts are built from (data-sources/nanpa/npa_report.csv). */
+export const NANPA_FILE_DATE = "2026-12-10";
+
 export const COMPANY = {
   // Core Identity
   name: "ENTEC",
@@ -38,7 +41,16 @@ export const COMPANY = {
 
   // Social & Registry Profiles
   // Only profiles ENTEC actually owns. Add confirmed URLs here AND to jsonLd Organization.sameAs.
-  social: {} as Record<string, string>,
+  social: {
+    facebook: "https://www.facebook.com/profile.php?id=100089648835032",
+    instagram: "https://www.instagram.com/entectv06/",
+    youtube: "https://www.youtube.com/@EnTecPlayer",
+    tiktok: "https://www.tiktok.com/@entecplayer",
+    telegram: "https://t.me/entecplayer",
+    x: "https://x.com/ENTECPLAYER",
+    snapchat: "https://www.snapchat.com/@entecplayer",
+    whatsapp: "https://wa.me/17085844733",
+  } as Record<string, string>,
 
   // Regulatory & Sourcing Partners
   regulatorySources: [
@@ -60,7 +72,15 @@ export const COMPANY = {
         "logo": "https://usaareacodea.com/entec-logo.webp",
         "email": "info@entec.store",
         // Only list profiles ENTEC actually owns. Add real X / LinkedIn / Facebook URLs here.
-        "sameAs": [],
+        "sameAs": [
+          "https://www.facebook.com/profile.php?id=100089648835032",
+          "https://www.instagram.com/entectv06/",
+          "https://www.youtube.com/@EnTecPlayer",
+          "https://www.tiktok.com/@entecplayer",
+          "https://t.me/entecplayer",
+          "https://x.com/ENTECPLAYER",
+          "https://www.snapchat.com/@entecplayer",
+        ],
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "customer service",

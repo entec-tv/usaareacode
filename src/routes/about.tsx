@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Database, Mail, Scale, ShieldCheck } from "lucide
 import type { ReactNode } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { SocialLinks } from "@/components/site/SocialLinks";
 import { COMPANY } from "@/data/company";
 import { STATS } from "@/data/areaCodes";
 import { useI18n } from "@/lib/i18n";
@@ -171,6 +172,7 @@ function AboutPage() {
               <Mail className="size-3.5" />
               <span>{COMPANY.email}</span>
             </a>
+            <SocialLinks className="pt-2" />
           </div>
           <Link to="/contact" className="btn-primary text-xs px-4 py-2 shrink-0">
             <span>{isAr ? "راسلنا" : "Contact us"}</span>

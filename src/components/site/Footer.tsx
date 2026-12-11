@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { COMPANY } from "@/data/company";
+import { COMPANY, NANPA_FILE_DATE } from "@/data/company";
+import { SocialLinks } from "./SocialLinks";
 
 const cols = [
   {
@@ -20,15 +21,15 @@ const cols = [
     links: [
       { to: "/about", labelEn: "About ENTEC", labelAr: "عن المنصة" },
       { to: "/methodology", labelEn: "Data Methodology", labelAr: "منهجية البيانات" },
-      { to: "/blog", labelEn: "Engineering Blog", labelAr: "المدونة التقنية" },
-      { to: "/contact", labelEn: "Contact Enterprise", labelAr: "تواصل مع الإدارة" },
+      { to: "/blog", labelEn: "Blog", labelAr: "المدونة" },
+      { to: "/contact", labelEn: "Contact Us", labelAr: "تواصل معنا" },
     ],
   },
   {
     titleEn: "Governance & Legal",
     titleAr: "الحوكمة والامتثال",
     links: [
-      { to: "/faq", labelEn: "Cited Regulatory FAQ", labelAr: "الأسئلة التنظيمية الشائعة" },
+      { to: "/faq", labelEn: "FAQ", labelAr: "الأسئلة الشائعة" },
       { to: "/privacy", labelEn: "Privacy Policy", labelAr: "سياسة الخصوصية" },
       { to: "/terms", labelEn: "Terms of Service", labelAr: "شروط الخدمة" },
     ],
@@ -67,8 +68,8 @@ export function Footer() {
 
           <p className="max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {lang === "ar"
-              ? "ذكاء مفاتيح المناطق ونوافذ الاتصال القانونية لأمريكا الشمالية."
-              : "Real-time North American area code & TCPA intelligence."}
+              ? "مرجع مجاني لمفاتيح المناطق في أمريكا وكندا، مبني على بيانات NANPA الرسمية."
+              : "A free reference for US and Canadian area codes, built on official NANPA data."}
           </p>
 
           <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
@@ -79,6 +80,8 @@ export function Footer() {
               </a>
             </li>
           </ul>
+
+          <SocialLinks className="pt-1" />
         </div>
 
         {/* Navigation & Link Columns */}
@@ -112,13 +115,13 @@ export function Footer() {
             © {new Date().getFullYear()} {COMPANY.name}. {t("footer_rights")}
           </p>
 
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[11px] text-slate-700 dark:text-slate-200 shadow-2xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>{lang === "ar" ? "المزامنة اللحظية مع NANPA نشطة" : "NANP Registry Sync Active"}</span>
-          </div>
+          <Link
+            to="/methodology"
+            className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[11px] text-slate-700 dark:text-slate-200 shadow-2xs hover:text-primary"
+          >
+            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            <span>{lang === "ar" ? `بيانات NANPA بتاريخ ${NANPA_FILE_DATE}` : `NANPA data as of ${NANPA_FILE_DATE}`}</span>
+          </Link>
         </div>
       </div>
     </footer>

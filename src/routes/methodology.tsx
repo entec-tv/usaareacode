@@ -3,13 +3,11 @@ import { AlertTriangle, Clock, Database, History, Layers, Mail, ShieldCheck } fr
 import type { ReactNode } from "react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { COMPANY } from "@/data/company";
+import { COMPANY, NANPA_FILE_DATE } from "@/data/company";
 import { STATS } from "@/data/areaCodes";
 import { useI18n } from "@/lib/i18n";
 import { buildLocaleHeadMeta, isArabicMatchContext } from "@/lib/seo-meta";
 
-/** Date of the NANPA NPA database export the site's facts are built from (data-sources/nanpa/npa_report.csv). */
-export const NANPA_FILE_DATE = "2026-12-10";
 /** Last time this page's description of the data was reviewed. */
 const PAGE_UPDATED = "2026-12-11";
 

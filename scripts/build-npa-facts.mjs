@@ -160,3 +160,4 @@ export const NPA_FACTS: Record<string, NpaFact> = ${JSON.stringify(facts, null, 
 `;
 writeFileSync(outPath, out);
 console.log(`Wrote ${Object.keys(facts).length} NPA facts to ${outPath} (file date ${fileDate})`);
+console.log(`Reminder: set NANPA_FILE_DATE in src/data/company.ts to ${fileDate} and add a line to the update log in src/routes/methodology.tsx.`);
