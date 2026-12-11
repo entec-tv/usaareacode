@@ -32,6 +32,7 @@ import {
   type AreaCode,
 } from "@/data/areaCodes";
 import { NpaHistoryFacts } from "@/components/site/NpaHistoryFacts";
+import { NpaGuideLinks } from "@/components/guides/NpaGuideLinks";
 import { NPA_FACTS } from "@/data/npaFacts";
 import { buildIntroducedFaq, buildNpaHistoryParagraph, inServiceYear } from "@/lib/npa-history";
 import { getAreaCodeCoordinates } from "@/data/geoCoordinates";
@@ -986,6 +987,13 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
                 ))}
               </div>
             </section>
+
+            <NpaGuideLinks
+              code={activeHeroMatch.code}
+              country={activeHeroMatch.country}
+              risk={activeHeroMatch.risk}
+              isAr={isAr}
+            />
 
             <GoogleAdBanner format="horizontal" />
           </div>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AREA_CODES, REGIONS } from "../data/areaCodes";
 import { POSTS } from "../data/blog";
+import { GUIDES, LATEST_GUIDE_DATE } from "../data/guides";
 import { regionToSlug } from "./geo-seo";
 
 const BASE_URL = "https://usaareacodea.com";
@@ -160,6 +161,14 @@ export function writeSplitSitemaps(outDir: string): {
       priorityAr: "0.8",
     },
     {
+      enPath: "/guides",
+      arPath: "/ar/guides",
+      lastmod: LATEST_GUIDE_DATE,
+      changefreq: "weekly",
+      priorityEn: "0.9",
+      priorityAr: "0.8",
+    },
+    {
       enPath: "/new-area-codes",
       arPath: "/ar/new-area-codes",
       lastmod: "2026-12-11",
@@ -264,6 +273,15 @@ export function writeSplitSitemaps(outDir: string): {
     priorityAr: "0.7",
   }));
 
+  const guideEntries: SitemapEntry[] = GUIDES.map((g) => ({
+    enPath: `/guides/${g.slug}`,
+    arPath: `/ar/guides/${g.slug}`,
+    lastmod: g.updated,
+    changefreq: "monthly",
+    priorityEn: "0.9",
+    priorityAr: "0.8",
+  }));
+
   const outputs: Array<{ file: string; content: string; lastmod: string; count: number }> = [
     {
       file: "sitemap-core.xml",
@@ -288,6 +306,12 @@ export function writeSplitSitemaps(outDir: string): {
       content: renderUrlset(blogEntries),
       lastmod: latestBlogDate,
       count: blogEntries.length * 2,
+    },
+    {
+      file: "sitemap-guides.xml",
+      content: renderUrlset(guideEntries),
+      lastmod: LATEST_GUIDE_DATE,
+      count: guideEntries.length * 2,
     },
   ];
 

@@ -24,6 +24,7 @@ const cols = [
     links: [
       { to: "/about", labelEn: "About ENTEC", labelAr: "عن المنصة" },
       { to: "/methodology", labelEn: "Data Methodology", labelAr: "منهجية البيانات" },
+      { to: "/guides", labelEn: "Guides", labelAr: "الأدلة" },
       { to: "/blog", labelEn: "Blog", labelAr: "المدونة" },
       { to: "/contact", labelEn: "Contact Us", labelAr: "تواصل معنا" },
     ],

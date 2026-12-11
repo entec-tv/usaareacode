@@ -120,6 +120,13 @@ const COMPANY_LINKS = [
     icon: HelpCircle,
   },
   {
+    to: "/guides",
+    key: "nav_guides",
+    descEn: "Unknown callers, scam codes & dialing help",
+    descAr: "المتصل المجهول ومفاتيح الاحتيال وطريقة الاتصال",
+    icon: BookOpen,
+  },
+  {
     to: "/blog",
     key: "nav_blog",
     descEn: "Telecom intelligence guides & insights",

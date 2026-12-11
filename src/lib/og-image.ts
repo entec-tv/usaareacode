@@ -1,5 +1,6 @@
 import { AREA_CODE_MAP } from "../data/areaCodes";
 import { getPost } from "../data/blog";
+import { getGuide } from "../data/guides";
 import { STATE_BY_SLUG } from "./geo-seo";
 
 function escapeXml(value: string): string {
@@ -157,6 +158,20 @@ export function renderOgCardResponse(pathname: string): Response | null {
       badgeText: "ENTEC RESEARCH REPORT",
       badgeColor: "#22d3ee",
       pills: post.relatedCodes.slice(0, 5),
+    });
+  }
+
+  if (!svg && pathname.startsWith("/og/guide/")) {
+    const slug = pathname.slice("/og/guide/".length).replace(/\.svg$/i, "");
+    const guide = getGuide(slug);
+    if (!guide) return new Response("Guide OG not found", { status: 404 });
+    svg = renderCardSvg({
+      eyebrow: "GUIDE",
+      headline: guide.en.title,
+      subline: `Updated ${guide.updated} · ${guide.readMins} min read · Sources: FCC, FTC, NANPA`,
+      badgeText: "USAAREACODEA.COM GUIDE",
+      badgeColor: "#22d3ee",
+      pills: guide.relatedCodes.slice(0, 5),
     });
   }
 
