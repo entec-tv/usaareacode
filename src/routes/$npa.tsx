@@ -42,13 +42,15 @@ import {
   ORIGINAL_1947_NPAS,
   regionToSlug,
 } from "@/lib/geo-seo";
-import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logEngagementEvent } from "@/lib/collections";
-import { isFirebaseConfigured } from "@/lib/firebase";
-import {
-  getAreaNarrative,
-  generateAndSaveNarrative,
-  synthesizeAuthoritativeNarrative,
-} from "@/lib/ai-narrative-service";
+import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logEngagementEvent } from "@/lib/firebase-lazy";
+import { useIdleReady } from "@/hooks/use-idle-ready";
+import { useNearViewport } from "@/hooks/use-near-viewport";
+import { isFirebaseConfigured } from "@/lib/firebase-lazy";
+import { synthesizeAuthoritativeNarrative } from "@/lib/ai-narrative-synth";
+
+// Firestore-backed narrative lookup, loaded on demand to keep the Firebase SDK
+// off the critical path of every area code page.
+const loadNarrativeService = () => import("@/lib/ai-narrative-service");
 
 import { AreaCodeNarrativeSection } from "@/components/landing/AreaCodeNarrativeSection";
 import { GoogleAdBanner } from "@/components/ads/GoogleAdBanner";
@@ -422,14 +424,25 @@ function AreaCodeMapCard({
   t: (k: string) => string;
   isAr?: boolean | undefined;
 }) {
+  // Leaflet (~150 KB JS + map tiles) only loads once the map is near the
+  // viewport. On phones the map sits below the area code card, so it no longer
+  // competes with first paint.
+  const [ref, inView] = useNearViewport<HTMLDivElement>();
+  const fallback = (
+    <div className="w-full h-full min-h-[380px] sm:min-h-[400px] flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-3xl">
+      <div className="animate-pulse text-slate-400">Loading Map...</div>
+    </div>
+  );
   return (
-    <Suspense fallback={<div className="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-xl"><div className="animate-pulse text-slate-400">Loading Map...</div></div>}>
-      <AreaCodeLeafletMap
-        item={item}
-        t={t}
-        isAr={isAr}
-      />
-    </Suspense>
+    <div ref={ref} className="h-full min-h-[380px] sm:min-h-[400px]">
+      {inView ? (
+        <Suspense fallback={fallback}>
+          <AreaCodeLeafletMap item={item} t={t} isAr={isAr} />
+        </Suspense>
+      ) : (
+        fallback
+      )}
+    </div>
   );
 }
 
@@ -519,10 +532,12 @@ function NpaRouteComponent() {
     setTimeout(() => setCopiedToast(null), 2500);
   };
 
+  const firestoreReady = useIdleReady();
   const { data: dbAreaCodes } = useQuery({
     queryKey: ["areaCodesList"],
     queryFn: fetchAreaCodesFromDb,
-    enabled: isFirebaseConfigured,
+    // Deferred until the browser is idle so Firestore stays off the critical path.
+    enabled: isFirebaseConfigured && firestoreReady,
   });
 
   const activeAreaCodes: AreaCode[] = useMemo(() => {
@@ -631,6 +646,7 @@ function NpaRouteComponent() {
     queryKey: ["areaNarrative", activeHeroMatch?.code],
     queryFn: async () => {
       if (!activeHeroMatch) return null;
+      const { getAreaNarrative, generateAndSaveNarrative } = await loadNarrativeService();
       const existing = await getAreaNarrative(activeHeroMatch.code);
       if (existing) return existing;
 
@@ -650,7 +666,7 @@ function NpaRouteComponent() {
       });
       return generated;
     },
-    enabled: Boolean(activeHeroMatch?.code),
+    enabled: Boolean(activeHeroMatch?.code) && firestoreReady,
     staleTime: 1000 * 60 * 60 * 24,
   });
 
@@ -817,7 +833,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
           </ol>
         </nav>
 
-        <div className="space-y-4 animate-in fade-in duration-300">
+        <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h1 className="font-display text-xl sm:text-3xl font-bold text-foreground flex items-center gap-2">

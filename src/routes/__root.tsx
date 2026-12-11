@@ -11,6 +11,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import interLatinWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { AREA_CODE_MAP } from "../data/areaCodes";
 import { COMPANY } from "../data/company";
 import { I18nProvider } from "../lib/i18n";
@@ -106,9 +107,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const arPath = `/ar${enPath}`;
     const canonicalPath = isAr ? arPath : enPath;
 
-    const fontsHref =
-      "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap";
-
     const title = isAr
       ? `${COMPANY.name} | دليل مفاتيح المناطق الأمريكية والكندية وذكاء الاتصالات`
       : `${COMPANY.name} | ${COMPANY.tagline}`;
@@ -175,9 +173,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:image:alt", content: "ENTEC Phone Intelligence Logo" },
       ],
       links: [
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-        { rel: "stylesheet", href: fontsHref },
+        // Self-hosted Latin body font, preloaded so most text renders in its final
+        // font without waiting for the stylesheet. Outfit (headings) loads via CSS.
+        { rel: "preload", as: "font", type: "font/woff2", href: interLatinWoff2, crossOrigin: "anonymous" },
         { rel: "stylesheet", href: appCss },
         // Primary Favicon - Generated ENTEC Logo
         { rel: "icon", href: "/favicon.ico", sizes: "any" },

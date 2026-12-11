@@ -26,7 +26,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { toLocaleHref } from "@/lib/seo-meta";
 import { ScamReportModal } from "./ScamReportModal";
-import { logEngagementEvent } from "@/lib/collections";
+import { logEngagementEvent } from "@/lib/firebase-lazy";
 
 export type HeaderTabType =
   | "lookup"

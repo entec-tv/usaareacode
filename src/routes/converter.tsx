@@ -33,7 +33,7 @@ function ConverterPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/25 selection:text-primary">
       <Header />
 
-      <main className="flex-1 mx-auto max-w-5xl w-full px-4 sm:px-6 py-8 sm:py-12 animate-in fade-in duration-300">
+      <main className="flex-1 mx-auto max-w-5xl w-full px-4 sm:px-6 py-8 sm:py-12">
         <TimeConverterTab
           t={t}
           isAr={isAr}

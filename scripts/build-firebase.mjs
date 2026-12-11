@@ -23,7 +23,11 @@ writeFileSync(
       type: "module",
       main: "index.mjs",
       engines: { node: "22" },
-      dependencies: { "firebase-admin": "^13.8.0", "firebase-functions": "^7.2.5" },
+      dependencies: {
+        compression: "^1.8.1",
+        "firebase-admin": "^13.8.0",
+        "firebase-functions": "^7.2.5",
+      },
     },
     null,
     2,
@@ -33,7 +37,12 @@ writeFileSync(
 writeFileSync(
   `${fn}/index.mjs`,
   `import { onRequest } from "firebase-functions/v2/https";
+import compression from "compression";
 import { middleware } from "./server/index.mjs";
+
+// Firebase Hosting does not compress what this function returns, so SSR HTML
+// went out raw (the /state page was ~256 KB). gzip it here (~85% smaller).
+const compress = compression({ threshold: 1024 });
 
 export const ssr = onRequest(
   { invoker: "public", region: "us-central1", memory: "1GiB", concurrency: 80, maxInstances: 10 },
@@ -43,7 +52,7 @@ export const ssr = onRequest(
     const fwd = req.headers["x-forwarded-host"];
     if (fwd) req.headers.host = String(fwd).split(",")[0].trim();
     req.headers["x-forwarded-proto"] = "https";
-    return middleware(req, res);
+    compress(req, res, () => middleware(req, res));
   },
 );
 `,

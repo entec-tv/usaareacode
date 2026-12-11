@@ -72,13 +72,15 @@ import { exportCsv, exportJson, exportXlsx, copyTable } from "@/lib/exporters";
 import { parseUploadedFile, normalizeEasternArabicNumerals } from "@/lib/file-parser";
 import { useI18n } from "@/lib/i18n";
 
-import { BulkExtractorTab } from "@/components/tools/BulkExtractorTab";
+// Loaded on demand: only needed when the "Bulk" tab is opened.
+const BulkExtractorTab = lazy(() => import("@/components/tools/BulkExtractorTab").then(m => ({ default: m.BulkExtractorTab })));
 const InteractiveTelecomMap = lazy(() => import("@/components/map/InteractiveTelecomMap").then(m => ({ default: m.InteractiveTelecomMap })));
 const AreaCodeLeafletMap = lazy(() => import("@/components/map/AreaCodeLeafletMap").then(m => ({ default: m.AreaCodeLeafletMap })));
 import { useQuery } from "@tanstack/react-query";
-import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logSearchQuery, logEngagementEvent } from "@/lib/collections";
+import { fetchAreaCodesFromDb, adaptDbRecordToAreaCode, logSearchQuery, logEngagementEvent } from "@/lib/firebase-lazy";
+import { useIdleReady } from "@/hooks/use-idle-ready";
 import { getClientGeoInfo, checkSearchVelocity } from "@/lib/geo";
-import { isFirebaseConfigured, trackAnalyticsEvent } from "@/lib/firebase";
+import { isFirebaseConfigured, trackAnalyticsEvent } from "@/lib/firebase-lazy";
 
 import { EnterpriseEditorialSplit } from "@/components/landing/EnterpriseEditorialSplit";
 import { HomeSections } from "@/components/landing/HomeSections";
@@ -564,10 +566,12 @@ function IndexPage() {
   };
 
   // Live Firestore Area Codes Query with Fallback to Static Registry
+  const firestoreReady = useIdleReady();
   const { data: dbAreaCodes } = useQuery({
     queryKey: ["areaCodesList"],
     queryFn: fetchAreaCodesFromDb,
-    enabled: isFirebaseConfigured,
+    // Deferred until the browser is idle so Firestore stays off the critical path.
+    enabled: isFirebaseConfigured && firestoreReady,
   });
 
   const activeAreaCodes: AreaCode[] = useMemo(() => {
@@ -851,7 +855,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
 
           {/* Architectural Headline (Landing View Only) */}
           {(!hasSearched || !searchQuery.trim()) && (
-            <div className="max-w-4xl mx-auto mb-5 sm:mb-8 animate-in fade-in duration-500">
+            <div className="max-w-4xl mx-auto mb-5 sm:mb-8">
               <h1 className="font-display tracking-tight text-xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.2]">
                 <span className="text-slate-900 dark:text-white">
                   {isAr ? "مفاتيح مناطق أمريكا: " : "USA Area Codes: "}
@@ -1179,7 +1183,7 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
               /* =========================================================================
                  COMPREHENSIVE LANDING PAGE CONTENT (EDITORIAL HIERARCHY)
               ========================================================================= */
-              <div className="space-y-6 sm:space-y-10 animate-in fade-in duration-500">
+              <div className="space-y-6 sm:space-y-10">
                 {/* SECTION 2: HIGH-VOLUME & TRENDING AREA CODES GRID */}
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
@@ -1727,7 +1731,9 @@ Caribbean Fraud Risk: ${item.risk ? "YES - HIGH RISK" : "No"}`;
             TAB 3: BULK EXTRACTOR & CLEANSER
         ========================================================================= */}
         {activeTab === "bulk" && (
-          <BulkExtractorTab isAr={isAr} t={t} onNavigateLookup={handleSearch} />
+          <Suspense fallback={<div className="h-[420px] w-full animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />}>
+            <BulkExtractorTab isAr={isAr} t={t} onNavigateLookup={handleSearch} />
+          </Suspense>
         )}
 
         {/* =========================================================================

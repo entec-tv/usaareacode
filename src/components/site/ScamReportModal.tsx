@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, ShieldAlert, X } from "lucide-react";
-import { submitScamReport } from "@/lib/collections";
-import { trackAnalyticsEvent } from "@/lib/firebase";
+import { submitScamReport, trackAnalyticsEvent } from "@/lib/firebase-lazy";
 import { useI18n } from "@/lib/i18n";
 import { getClientGeoInfo } from "@/lib/geo";
 
