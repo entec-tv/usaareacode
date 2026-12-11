@@ -14,9 +14,9 @@ export const ownAreaCode: Guide = {
   ],
   relatedCodes: ["212", "646", "310", "713", "305"],
   relatedGuides: [
+    "how-to-report-spam-texts",
     "how-to-identify-a-caller-by-area-code",
     "area-codes-to-avoid",
-    "toll-free-area-codes",
   ],
   sources: [
     { name: "FCC: Caller ID spoofing", url: "https://www.fcc.gov/spoofing" },
