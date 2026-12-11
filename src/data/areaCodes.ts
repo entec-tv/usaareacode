@@ -2,6 +2,8 @@
  * NANP Complete Area Code Dataset (NANPA / CNA / FCC Aligned).
  * Authoritative 2026 Snapshot: 460+ geographic & toll-free NPAs.
  * Line format: REGION_ABBR | Region Name | COUNTRY | IANA timezone | code=City, City;code=...
+ * A region can have more than one line when its codes sit in different time zones
+ * (zone of each code's primary city, cross-checked with NANPA TIME_ZONE).
  */
 
 import { NPA_FACTS } from "./npaFacts";
@@ -37,10 +39,12 @@ GA|Georgia|US|America/New_York|229=Albany, Valdosta;404=Atlanta;470=Atlanta;478=
 HI|Hawaii|US|Pacific/Honolulu|808=Honolulu, Hilo, Kahului
 ID|Idaho|US|America/Boise|208=Boise, Idaho Falls;986=Boise
 IL|Illinois|US|America/Chicago|217=Springfield, Champaign;224=Evanston, Waukegan;309=Peoria, Bloomington;312=Chicago;331=Aurora, Naperville;447=Springfield;464=Cicero;618=Belleville, Carbondale;630=Naperville, Aurora;708=Cicero, Oak Lawn;730=Belleville;773=Chicago;779=Rockford, Joliet;815=Rockford, Joliet;847=Schaumburg, Evanston;872=Chicago;861=Chicago, Aurora
-IN|Indiana|US|America/Indiana/Indianapolis|219=Gary, Hammond;260=Fort Wayne;317=Indianapolis;463=Indianapolis;574=South Bend, Elkhart;765=Muncie, Lafayette;812=Evansville, Bloomington;930=Evansville
+IN|Indiana|US|America/Indiana/Indianapolis|260=Fort Wayne;317=Indianapolis;463=Indianapolis;574=South Bend, Elkhart;765=Muncie, Lafayette
+IN|Indiana|US|America/Chicago|219=Gary, Hammond;812=Evansville, Bloomington;930=Evansville
 IA|Iowa|US|America/Chicago|319=Cedar Rapids, Iowa City;515=Des Moines, Ames;563=Davenport, Dubuque;641=Mason City, Ottumwa;712=Sioux City, Council Bluffs
 KS|Kansas|US|America/Chicago|316=Wichita;620=Dodge City, Hutchinson;785=Topeka, Lawrence;913=Overland Park, Kansas City
-KY|Kentucky|US|America/New_York|270=Bowling Green, Owensboro;364=Hopkinsville;502=Louisville, Frankfort;606=Ashland, Pikeville;859=Lexington, Covington
+KY|Kentucky|US|America/New_York|502=Louisville, Frankfort;606=Ashland, Pikeville;859=Lexington, Covington
+KY|Kentucky|US|America/Chicago|270=Bowling Green, Owensboro;364=Hopkinsville
 LA|Louisiana|US|America/Chicago|225=Baton Rouge;318=Shreveport, Monroe;337=Lafayette, Lake Charles;504=New Orleans;985=Houma, Slidell;457=New Orleans, Baton Rouge
 ME|Maine|US|America/New_York|207=Portland, Bangor
 MD|Maryland|US|America/New_York|227=Silver Spring;240=Frederick, Rockville;301=Silver Spring, Bethesda;410=Baltimore, Annapolis;443=Baltimore;667=Baltimore
@@ -65,8 +69,10 @@ PA|Pennsylvania|US|America/New_York|215=Philadelphia;223=Harrisburg, York;267=Ph
 RI|Rhode Island|US|America/New_York|401=Providence, Warwick
 SC|South Carolina|US|America/New_York|803=Columbia, Rock Hill;839=Columbia;843=Charleston, Myrtle Beach;854=Charleston;864=Greenville, Spartanburg;821=Charleston, Columbia
 SD|South Dakota|US|America/Chicago|605=Sioux Falls, Rapid City
-TN|Tennessee|US|America/Chicago|423=Chattanooga, Johnson City;729=Chattanooga, Johnson City;615=Nashville, Murfreesboro;629=Nashville;731=Jackson;865=Knoxville;901=Memphis;931=Clarksville, Columbia
-TX|Texas|US|America/Chicago|210=San Antonio;214=Dallas;254=Waco, Killeen;281=Houston;325=Abilene, San Angelo;346=Houston;361=Corpus Christi;409=Beaumont, Galveston;430=Tyler, Texarkana;432=Midland, Odessa;469=Dallas, Plano;512=Austin;682=Fort Worth;713=Houston;726=San Antonio;737=Austin;806=Lubbock, Amarillo;817=Fort Worth, Arlington;830=New Braunfels, Del Rio;832=Houston;903=Tyler, Sherman;915=El Paso;936=Conroe, Huntsville;940=Denton, Wichita Falls;945=Dallas;956=Laredo, McAllen;972=Dallas, Irving;979=College Station, Bryan;621=Houston, San Antonio
+TN|Tennessee|US|America/Chicago|615=Nashville, Murfreesboro;629=Nashville;731=Jackson;901=Memphis;931=Clarksville, Columbia
+TN|Tennessee|US|America/New_York|423=Chattanooga, Johnson City;729=Chattanooga, Johnson City;865=Knoxville
+TX|Texas|US|America/Chicago|210=San Antonio;214=Dallas;254=Waco, Killeen;281=Houston;325=Abilene, San Angelo;346=Houston;361=Corpus Christi;409=Beaumont, Galveston;430=Tyler, Texarkana;432=Midland, Odessa;469=Dallas, Plano;512=Austin;682=Fort Worth;713=Houston;726=San Antonio;737=Austin;806=Lubbock, Amarillo;817=Fort Worth, Arlington;830=New Braunfels, Del Rio;832=Houston;903=Tyler, Sherman;936=Conroe, Huntsville;940=Denton, Wichita Falls;945=Dallas;956=Laredo, McAllen;972=Dallas, Irving;979=College Station, Bryan;621=Houston, San Antonio
+TX|Texas|US|America/Denver|915=El Paso
 UT|Utah|US|America/Denver|385=Salt Lake City;435=St. George, Park City;801=Salt Lake City, Provo
 VT|Vermont|US|America/New_York|802=Burlington, Montpelier
 VA|Virginia|US|America/New_York|276=Bristol, Martinsville;434=Charlottesville, Lynchburg;540=Roanoke, Harrisonburg;571=Arlington, Alexandria;703=Arlington, Fairfax;757=Norfolk, Virginia Beach;804=Richmond;826=Richmond;948=Roanoke;686=Virginia Beach, Norfolk
@@ -85,7 +91,7 @@ MB|Manitoba|CA|America/Winnipeg|204=Winnipeg, Brandon;431=Winnipeg;584=Winnipeg
 NB|New Brunswick|CA|America/Moncton|506=Moncton, Saint John, Fredericton;428=Moncton, Saint John
 NL|Newfoundland and Labrador|CA|America/St_Johns|709=St. John's, Corner Brook;879=St. John's
 NS|Nova Scotia|CA|America/Halifax|782=Halifax, Sydney;902=Halifax, Dartmouth
-PE|Prince Edward Island|CA|America/Halifax|368=Charlottetown;782=Charlottetown, Summerside;902=Charlottetown, Summerside
+PE|Prince Edward Island|CA|America/Halifax|782=Charlottetown, Summerside;902=Charlottetown, Summerside
 NT|Northwest Territories|CA|America/Yellowknife|867=Yellowknife, Whitehorse, Iqaluit
 ON|Ontario|CA|America/Toronto|226=London, Windsor;249=Sudbury, Barrie;289=Mississauga, Hamilton;343=Ottawa;365=Toronto, Hamilton;382=London;416=Toronto;437=Toronto;519=London, Windsor;548=London;613=Ottawa, Kingston;647=Toronto;683=Sudbury;705=Sudbury, Barrie;742=Mississauga;753=Ottawa;807=Thunder Bay;905=Mississauga, Brampton;942=Toronto, Ottawa
 QC|Quebec|CA|America/Toronto|263=Montreal;354=Laval;367=Quebec City;418=Quebec City, Saguenay;438=Montreal;450=Laval, Longueuil;468=Quebec City;514=Montreal;579=Longueuil;581=Quebec City;819=Gatineau, Sherbrooke;873=Gatineau
@@ -115,8 +121,27 @@ MSR|Montserrat|CARIB|America/Montserrat|664=Brades
 
 /** Caribbean and offshore codes repeatedly flagged by the FTC / FCC in Wangiri ('one-ring') toll-fraud advisories. */
 export const HIGH_RISK_CODES = [
-  "242", "246", "264", "268", "284", "345", "441", "473", "649", "658",
-  "664", "721", "758", "767", "784", "809", "829", "849", "868", "869", "876"
+  "242",
+  "246",
+  "264",
+  "268",
+  "284",
+  "345",
+  "441",
+  "473",
+  "649",
+  "658",
+  "664",
+  "721",
+  "758",
+  "767",
+  "784",
+  "809",
+  "829",
+  "849",
+  "868",
+  "869",
+  "876",
 ];
 
 export const TOLL_FREE_CODES = ["800", "888", "877", "866", "855", "844", "833"];
@@ -172,7 +197,7 @@ export const TZ_LABELS: Record<string, string> = {
   "America/Jamaica": "Eastern (EST, no DST)",
   "Pacific/Guam": "Chamorro (ChST)",
   "Pacific/Saipan": "Chamorro (ChST)",
-  "Pacific/Pago_Pago": "Samoa (SST)"
+  "Pacific/Pago_Pago": "Samoa (SST)",
 };
 
 /** Authoritative ILEC & primary facilities carriers by region */
@@ -268,7 +293,7 @@ export const REGIONAL_CARRIERS: Record<string, string> = {
   KN: "Flow St. Kitts & Nevis / Digicel",
   JM: "Flow Jamaica / Digicel Jamaica",
 
-  TF: "SOMOS RespOrg Network / Multi-Carrier (AT&T, Verizon, Lumen, Bandwidth)"
+  TF: "SOMOS RespOrg Network / Multi-Carrier (AT&T, Verizon, Lumen, Bandwidth)",
 };
 
 export function carrierFor(code: string, country?: Country): string {
@@ -280,9 +305,36 @@ export function carrierFor(code: string, country?: Country): string {
   return country === "CA" ? "Bell Canada / TELUS" : "AT&T Mobility / Verizon";
 }
 
+const ZONE_LETTER: Record<string, string> = {
+  Eastern: "E",
+  Central: "C",
+  Mountain: "M",
+  Pacific: "P",
+  Atlantic: "A",
+  Newfoundland: "N",
+};
+const LETTER_ZONE: Record<string, string> = Object.fromEntries(
+  Object.entries(ZONE_LETTER).map(([name, l]) => [l, name]),
+);
+
+/** NANPA lists some NPAs in two or three zones (e.g. "EC"); say so next to the main zone. */
+function withSplitZoneNote(label: string, nanpaTz?: string): string {
+  if (!nanpaTz || !/^[ECMPAN]{2,}$/.test(nanpaTz)) return label;
+  const mainName = Object.keys(ZONE_LETTER).find((n) => label.startsWith(n));
+  if (!mainName) return label;
+  const others = nanpaTz
+    .split("")
+    .filter((l) => l !== ZONE_LETTER[mainName])
+    .map((l) => LETTER_ZONE[l])
+    .filter(Boolean);
+  if (!others.length) return label;
+  const note = `parts in ${others.join(" & ")}`;
+  return label.endsWith(")") ? `${label.slice(0, -1)}; ${note})` : `${label} (${note})`;
+}
+
 function expand(): AreaCode[] {
   const regionCodeMap = new Map<string, string[]>();
-  const preliminary: Omit<AreaCode, 'overlays'>[] = [];
+  const preliminary: Omit<AreaCode, "overlays">[] = [];
 
   for (const line of RAW.trim().split(/\r?\n/)) {
     const parts = line.split("|");
@@ -292,14 +344,16 @@ function expand(): AreaCode[] {
     const country = (parts[2] ?? "US") as Country;
     const timezone = parts[3] ?? "America/New_York";
     const codes = parts[4] ?? "";
-    
+
     for (const chunk of codes.split(";")) {
       const [code, cityStr] = chunk.split("=");
       if (!code) continue;
       const cleanCode = code.trim();
       const cities = cityStr ? cityStr.split(",").map((c) => c.trim()) : [regionName];
       const risk = HIGH_RISK_CODES.includes(cleanCode);
-      const carrier = REGIONAL_CARRIERS[region] ?? (country === "CA" ? "Bell Canada / TELUS" : "AT&T Mobility / Verizon");
+      const carrier =
+        REGIONAL_CARRIERS[region] ??
+        (country === "CA" ? "Bell Canada / TELUS" : "AT&T Mobility / Verizon");
 
       if (!regionCodeMap.has(region)) regionCodeMap.set(region, []);
       regionCodeMap.get(region)!.push(cleanCode);
@@ -323,30 +377,34 @@ function expand(): AreaCode[] {
 
   // Populate overlays. Prefer NANPA's official overlay complex; fall back to the
   // shared-city heuristic only for codes NANPA does not list as in service.
-  return preliminary.map((item) => {
-    const fact = NPA_FACTS[item.code];
-    if (fact) {
-      const overlays = (fact.overlays ?? []).filter((c) => siteCodes.has(c));
+  return preliminary
+    .map((item) => {
+      const fact = NPA_FACTS[item.code];
+      if (fact) {
+        const overlays = (fact.overlays ?? []).filter((c) => siteCodes.has(c));
+        return {
+          ...item,
+          tzLabel: withSplitZoneNote(item.tzLabel, fact.tz),
+          overlays,
+          mandatory10Digit: fact.localDialing ? fact.localDialing !== "7D" : overlays.length > 0,
+        };
+      }
+      const regionalCodes = preliminary.filter(
+        (p) => p.region === item.region && p.code !== item.code,
+      );
+      const sharedCityCodes = regionalCodes
+        .filter((p) => p.cities.some((c) => item.cities.includes(c)))
+        .map((p) => p.code);
+
+      const overlays =
+        sharedCityCodes.length > 0 ? sharedCityCodes : regionalCodes.map((p) => p.code);
       return {
         ...item,
         overlays,
-        mandatory10Digit: fact.localDialing ? fact.localDialing !== "7D" : overlays.length > 0,
+        mandatory10Digit: overlays.length > 0,
       };
-    }
-    const regionalCodes = preliminary.filter(
-      (p) => p.region === item.region && p.code !== item.code
-    );
-    const sharedCityCodes = regionalCodes
-      .filter((p) => p.cities.some((c) => item.cities.includes(c)))
-      .map((p) => p.code);
-
-    const overlays = sharedCityCodes.length > 0 ? sharedCityCodes : regionalCodes.map((p) => p.code);
-    return {
-      ...item,
-      overlays,
-      mandatory10Digit: overlays.length > 0,
-    };
-  }).sort((a, b) => a.code.localeCompare(b.code));
+    })
+    .sort((a, b) => a.code.localeCompare(b.code));
 }
 
 export const AREA_CODES: AreaCode[] = expand();
