@@ -16,10 +16,10 @@ export const Route = createFileRoute("/contact")({
   head: (ctx) => {
     const isAr = isArabicMatchContext(ctx);
     return buildLocaleHeadMeta({
-      title: isAr ? `تواصل معنا | ${COMPANY.name}` : `Contact Us & Enterprise Inquiries | ${COMPANY.name}`,
+      title: isAr ? `تواصل معنا | ${COMPANY.name}` : `Contact Us | ${COMPANY.name}`,
       description: isAr
-        ? "تواصل مع فريق ENTEC لاستفسارات قواعد بيانات الاتصالات، الدعم الفني، وتحديثات سجلات NANP."
-        : "Contact ENTEC Phone Intelligence for enterprise telecom data inquiries, API support, or NANP registry updates.",
+        ? "راسل ENTEC بأسئلتك أو تصحيحاتك لبيانات مفاتيح المناطق الأمريكية والكندية."
+        : "Contact ENTEC with questions, feedback, or corrections to US and Canadian area code data.",
     });
   },
 });
@@ -98,8 +98,8 @@ function ContactPage() {
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {isAr
-              ? "دعم البيانات، التحديثات، والاستفسارات المؤسسية."
-              : "Data feeds, compliance queries, and direct support."}
+              ? "أسئلة، تصحيحات لبيانات الأكواد، أو اقتراحات."
+              : "Questions, corrections to area code data, or feedback."}
           </p>
         </div>
 
@@ -147,8 +147,8 @@ function ContactPage() {
 
             <div className="mt-6 pt-4 border-t border-border/60 text-xs text-muted-foreground">
               {isAr
-                ? "ساعات العمل: الإثنين – الجمعة، 8 ص – 6 م بتوقيت شرق أمريكا."
-                : "Hours: Mon – Fri, 8:00 AM – 6:00 PM ET."}
+                ? "لتصحيح معلومة عن كود، اذكر رقم الكود ومصدر المعلومة الصحيحة إن أمكن."
+                : "To correct area code data, include the code and a source for the correct information if you have one."}
             </div>
           </div>
 
@@ -230,8 +230,8 @@ function ContactPage() {
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     placeholder={
                       isAr
-                        ? "استفسار عن البيانات، الامتثال، أو التراخيص"
-                        : "Data feed integration, TCPA compliance, or custom export"
+                        ? "مثال: تصحيح معلومة عن الكود 212"
+                        : "e.g. Correction for area code 212"
                     }
                     className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary disabled:opacity-50"
                   />
@@ -250,7 +250,7 @@ function ContactPage() {
                     placeholder={
                       isAr
                         ? "اكتب تفاصيل استفسارك هنا..."
-                        : "Describe your telecom intelligence inquiry..."
+                        : "Write your message here..."
                     }
                     className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y disabled:opacity-50"
                   />

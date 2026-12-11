@@ -6,7 +6,8 @@
 export const COMPANY = {
   // Core Identity
   name: "ENTEC",
-  legalName: "ENTEC LLC",
+  // TODO: confirm the registered legal name with the owner before publishing it.
+  legalName: "ENTEC",
   tradeName: "ENTEC Data Solutions",
   brand: "ENTEC Phone Intelligence Hub",
   tagline: "Authoritative North American Numbering Plan & Phone Intelligence",
@@ -36,11 +37,8 @@ export const COMPANY = {
   canonicalDomain: "usaareacodea.com",
 
   // Social & Registry Profiles
-  social: {
-    twitter: "https://twitter.com/entec",
-    linkedin: "https://linkedin.com/company/entec",
-    github: "https://github.com/bandarwardi/tele-intel-hub",
-  },
+  // Only profiles ENTEC actually owns. Add confirmed URLs here AND to jsonLd Organization.sameAs.
+  social: {} as Record<string, string>,
 
   // Regulatory & Sourcing Partners
   regulatorySources: [
@@ -58,7 +56,6 @@ export const COMPANY = {
         "@type": "Organization",
         "@id": "https://usaareacodea.com/#organization",
         "name": "ENTEC",
-        "legalName": "ENTEC LLC",
         "url": "https://usaareacodea.com",
         "logo": "https://usaareacodea.com/entec-logo.webp",
         "email": "info@entec.store",

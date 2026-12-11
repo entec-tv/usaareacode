@@ -59,14 +59,14 @@ const DEFAULT_FAQS: FaqRecord[] = [
     id: "faq-5",
     question: "How frequently is ENTEC's area code registry updated?",
     answer:
-      "ENTEC syncs with NANPA monthly planning letters, CNA announcements, and FCC allocation updates to ensure all newly introduced overlays and boundary relief plans are reflected immediately.",
+      "Our area code facts are built from NANPA's official NPA database. We re-check it when new codes are announced and at least once a month; the file date and a log of changes are on the Data Sources & Methodology page.",
     order: 5,
   },
   {
     id: "faq-6",
     question: "Can I use ENTEC data for CRM and call center compliance?",
     answer:
-      "Yes. ENTEC provides bulk cleansing tools, CSV/Excel exports, and programmatic lookups designed specifically for outbound contact centers, sales operations, and customer data platforms.",
+      "The free Bulk Extractor pulls US and Canadian numbers out of text, CSV, Excel or Word files in your browser and shows each number's state, local time and calling-window status. It is a helper, not legal advice: you remain responsible for federal and state telemarketing rules.",
     order: 6,
   },
 ];

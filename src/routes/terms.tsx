@@ -54,8 +54,8 @@ function TermsPage() {
             </h2>
             <p>
               {isAr
-                ? "تُجمع البيانات من مصادر عامة موثوقة (NANPA، FCC، CNA) وتُقدَّم «كما هي» دون ضمان استمرارية التوافر أو الكمال التام لتغير خطط الترقيم باستمرار."
-                : 'Data is compiled from NANPA, FCC, and CNA registries and provided "as is" without warranty of uninterrupted availability, as numbering allocations evolve continuously.'}
+                ? "تُجمع البيانات من مصادر عامة موثوقة (NANPA وIANA وFCC) وتُقدَّم «كما هي» دون ضمان استمرارية التوافر أو الكمال التام لتغير خطط الترقيم باستمرار."
+                : 'Data is compiled from NANPA, IANA and FCC sources and provided "as is" without warranty of uninterrupted availability, as numbering allocations evolve continuously.'}
             </p>
           </div>
 
